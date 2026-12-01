@@ -1,7 +1,7 @@
 package com.aoc.mylibrary;
 
 /**
- * A stack with a fixed size.
+ * A stack with a fixed size
  * 
  * @author Henry Anderson
  * @version 1.0

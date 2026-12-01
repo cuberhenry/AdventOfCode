@@ -1,10 +1,5 @@
 package com.aoc.mylibrary;
 
-/**
- * A container for many useful functions for completing
- * <a href="https://adventofcode.com/">Advent Of Code</a>
- * puzzles.
- */
 import java.util.Scanner;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -18,6 +13,11 @@ import java.nio.file.Paths;
 import java.math.BigInteger;
 import java.security.MessageDigest;
 
+/**
+ * A container for many useful functions for completing
+ * <a href="https://adventofcode.com/">Advent Of Code</a>
+ * puzzles.
+ */
 public class Library {
     public static Scanner getScanner(String[] args){
         try {
@@ -64,13 +64,17 @@ public class Library {
         return Integer.parseInt(getString(args));
     }
 
-    public static int[] getIntArray(String[] args){
+    public static int[] getDigitArrayArray(String[] args){
         char[] chars = getCharArray(args);
         int[] array = new int[chars.length];
         for (int i=0; i<chars.length; ++i){
             array[i] = chars[i] - '0';
         }
         return array;
+    }
+
+    public static int[] getIntArray(String[] args){
+        return getIntArray(args,"\n");
     }
 
     public static int[] getIntArray(String[] args, String delim){

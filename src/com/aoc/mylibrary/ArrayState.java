@@ -2,17 +2,43 @@ package com.aoc.mylibrary;
 
 import java.util.Arrays;
 
+/**
+ * A hashable representation of an array, primarily used for
+ * 2+ dimension positions
+ * 
+ * @author Henry Anderson
+ * @version 1.0
+ */
 public class ArrayState implements Comparable<ArrayState> {
+    /**
+     * The array to be stored and hashed
+     */
     final private int[] array;
 
+    /**
+     * A constructor with the array
+     */
     public ArrayState(int[] a){
-        array = a;
+        array = a.clone();
     }
 
+    /**
+     * Gets a clone of the array so it can't change
+     * 
+     * @return  a clone of the state's array
+     */
     public int[] getArray(){
         return array.clone();
     }
     
+    /**
+     * Compares two arrays
+     * 
+     * @param other the array to compare against
+     * @return  0 if the arrays are identical;
+     *          -1 if this array is less than other;
+     *          1 if this array is greater than other
+     */
     @Override
     public int compareTo(ArrayState other){
         int[] otherArray = other.getArray();
@@ -27,6 +53,12 @@ public class ArrayState implements Comparable<ArrayState> {
         return 0;
     }
 
+    /**
+     * Checks whether two arrays are equal
+     * 
+     * @param o the object to compare with
+     * @return  whether the incoming array is the same as this array
+     */
     @Override
     public boolean equals(Object o){
         if (this == o){
@@ -38,15 +70,32 @@ public class ArrayState implements Comparable<ArrayState> {
         return Arrays.equals(array,((ArrayState)o).getArray());
     }
 
+    /**
+     * Gets the hash of the array
+     * 
+     * @return  the hash code of the array
+     */
     @Override
     public int hashCode() {
         return Arrays.hashCode(array);
     }
 
+    /**
+     * Gets the Manhattan distance between this and another <code>ArrayState</code>
+     * 
+     * @param other the other <code>ArrayState</code>
+     * @return  the Manhattan distance between this and the other
+     */
     public int distance(ArrayState other){
         return distance(other.getArray());
     }
 
+    /**
+     * Gets the Manhattan distance between this array and another array
+     * 
+     * @param other the other array
+     * @return  the Manhattan distance between this and the other
+     */
     public int distance(int[] other){
         int distance = 0;
         for (int i=0; i<array.length; ++i){
@@ -55,6 +104,11 @@ public class ArrayState implements Comparable<ArrayState> {
         return distance;
     }
 
+    /**
+     * Returns the array as a String
+     * 
+     * @return  the string representation of the array
+     */
     public String toString(){
         return Arrays.toString(array);
     }

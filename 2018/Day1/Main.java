@@ -5,7 +5,7 @@ public class Main {
     final private static String name = "Day 1: Chronal Calibration";
     public static void main(String args[]) {
         // The frequence changes
-        int[] input = Library.getIntArray(args,"\n");
+        int[] input = Library.getIntArray(args);
         // The answer to the problem
         int part1 = Library.sum(input);
         int part2 = 0;

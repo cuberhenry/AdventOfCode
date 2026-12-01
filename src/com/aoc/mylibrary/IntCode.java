@@ -4,39 +4,72 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 public class IntCode {
-    // The current instruction to be run
+    /**
+     * An index of the current instruction to be run
+     */
     private int index = 0;
-    // The entire program
+    /**
+     * The program in array form
+     */
     private long[] program;
-    // Memory beyond the length of the program
+    /**
+     * Memory beyond the length of the program
+     */
     private HashMap<Long,Long> memory = new HashMap<>();
-    // The relative base for Parameter Mode 2
+    /**
+     * The relative base for Parameter Mode 2
+     */
     private int relativeBase = 0;
-    // Values to read in to the program
+    /**
+     * Values to read in to the program
+     */
     private ArrayList<Long> inputs = new ArrayList<>();
 
-    // Constructor
+    /**
+     * A constructor with the program as a string
+     * 
+     * @param p the program as a string
+     */
     public IntCode(String p){
         // Initialize the program based on the comma-delimited input
         program = Library.longSplit(p,",");
     }
 
     // Update the program at an index to a value
+    /**
+     * Updates the program at a given index
+     * 
+     * @param i     the index to update at
+     * @param value the value to update it to
+     */
     public void updateProgram(int i, long value){
         program[i] = value;
     }
 
-    // Gets a value from the program
+    /**
+     * Gets a value from the program
+     * 
+     * @param i the index to get the value of
+     * @return  the value of the program at that index
+     */
     public long getValue(int i){
         return program[i];
     }
 
-    // Add a value to be read in by the program
+    /**
+     * Add a value to be read in by the program
+     * 
+     * @param in the parameter to be read by the program
+     */
     public void addInput(long in){
         inputs.add(in);
     }
 
-    // Add values by ASCII
+    /**
+     * Add an input by ASCII
+     * 
+     * @param in a string of parameters to be given to the program
+     */
     public void addInput(String in){
         for (int i=0; i<in.length(); ++i){
             addInput(in.charAt(i));
@@ -44,14 +77,22 @@ public class IntCode {
         addInput(10);
     }
 
-    // Whether the program has halted
+    /**
+     * Returns whether the program has halted
+     * 
+     * @return whether the program has halted
+     */
     public boolean isFinished(){
         return program[index] == 99;
     }
 
-    // Run the program
-    // The program will halt when reaching OP 99 or when trying to
-    // read input that doesn't yet exist
+    /**
+     * Runs the program
+     * The program will halt when reaching OP 99 or when trying to
+     * read input that doesn't yet exist
+     * 
+     * @return the output values from the program
+     */
     public ArrayList<Long> run(){
         // The output values from this section of the program
         ArrayList<Long> outputs = new ArrayList<>();
@@ -144,6 +185,12 @@ public class IntCode {
         return outputs;
     }
 
+    /**
+     * Gets the parameter from the given register
+     * 
+     * @param param the register of the parameter
+     * @return      the value of the parameter
+     */
     private long getParameter(char param){
         long value = program[index+1+param-'A'];
         if (program[index] / (int)Math.pow(10,param-'A'+2) % 10 != 1){
@@ -163,6 +210,12 @@ public class IntCode {
         return value;
     }
 
+    /**
+     * Sets the value of a given register
+     * 
+     * @param param the register to be updated
+     * @param value the value to update it to
+     */
     private void assignValue(char param, long value){
         long pointer = program[index+1+param-'A'];
         if (program[index] / (int)Math.pow(10,param-'A'+2) % 10 == 2){

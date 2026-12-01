@@ -4,7 +4,7 @@ public class Main {
     final private static String name = "Day 17: No Such Thing as Too Much";
     public static void main(String args[]) {
         // All of the containers
-        int[] containers = Library.getIntArray(args,"\n");
+        int[] containers = Library.getIntArray(args);
         // The answer to the problem
         int part1 = 0;
         int part2 = 0;

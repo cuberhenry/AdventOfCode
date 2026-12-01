@@ -5,7 +5,7 @@ public class Main {
     final private static String name = "Day 9: Disk Fragmenter";
     public static void main(String[] args){
         // Take in the input
-        int[] input = Library.getIntArray(args);
+        int[] input = Library.getDigitArray(args);
 
         // The answer to the problem
         long part1 = 0;

@@ -4,7 +4,7 @@ public class Main {
     final private static String name = "Day 5: A Maze of Twisty Trampolines, All Alike";
     public static void main(String args[]) {
         // The list of jumps
-        int[] jumps = Library.getIntArray(args,"\n");
+        int[] jumps = Library.getIntArray(args);
         
         // The answer to the problem
         int part1 = jumps(jumps.clone(),false);

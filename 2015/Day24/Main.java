@@ -4,7 +4,7 @@ public class Main {
     final private static String name = "Day 24: It Hangs in the Balance";
     public static void main(String args[]) {
         // The list of all packages
-        int[] packages = Library.getIntArray(args,"\n");
+        int[] packages = Library.getIntArray(args);
         // The total weight of the packages
         int weight = Library.sum(packages);
 

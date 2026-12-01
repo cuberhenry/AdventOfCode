@@ -1,10 +1,29 @@
 package com.aoc.mylibrary;
 
 import java.util.HashMap;
+
+/**
+ * A bidirectional hashmap
+ * 
+ * @author Henry Anderson
+ * @version 1.0
+ */
 public class BiHashMap<T,E> {
+    /**
+     * Key to Value hashmap
+     */
     private HashMap<T,E> forward = new HashMap<>();
+    /**
+     * Value to Key hashmap
+     */
     private HashMap<E,T> backward = new HashMap<>();
 
+    /**
+     * Adds a new key-value pair to the map
+     * 
+     * @param key   the key
+     * @param value the value
+     */
     public void put(T key, E value){
         if (forward.containsKey(key)){
             backward.remove(forward.get(key));
@@ -17,15 +36,32 @@ public class BiHashMap<T,E> {
         backward.put(value,key);
     }
 
+    /**
+     * Checks if the map contains a key.
+     * 
+     * @return  whether the map contains the key
+     */
     public boolean containsKey(T key){
         return forward.containsKey(key);
     }
 
+    /**
+     * Gets the value from a given key.
+     * 
+     * @param key   the key to check
+     * @return  the value associated with the key
+     */
     public E get(T key){
         return forward.get(key);
     }
 
-    public T getReverse(E key){
-        return backward.get(key);
+    /**
+     * Gets the key from a given value.
+     * 
+     * @param value   the value to check
+     * @return  the key associated with the value
+     */
+    public T getReverse(E value){
+        return backward.get(value);
     }
 }

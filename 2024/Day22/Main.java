@@ -7,7 +7,7 @@ public class Main {
     final private static String name = "Day 22: Monkey Market";
     public static void main(String[] args){
         // Take in the list of numbers
-        int[] buyers = Library.getIntArray(args,"\n");
+        int[] buyers = Library.getIntArray(args);
 
         // The answer to the problem
         long part1 = 0;
