@@ -1,6 +1,6 @@
 *.txt
 *.class
 *.jar
-*.sh
 .vscode
 /Main.java
+/.session

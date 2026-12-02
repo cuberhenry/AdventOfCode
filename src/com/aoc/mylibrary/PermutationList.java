@@ -21,6 +21,20 @@ public class PermutationList<E> implements Iterable<List<E>> {
     }
 
     /**
+     * Constructor that converts an array to a list
+     */
+    public PermutationList(E[] array){
+        list = new ArrayList<>(array);
+    }
+
+    /**
+     * Constructor that takes in a list
+     */
+    public PermutationList(List<E> list){
+        this.list = list;
+    }
+
+    /**
      * Adds an item to the list
      * 
      * @param item the item to add to the list

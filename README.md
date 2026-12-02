@@ -8,3 +8,6 @@ jar cf mylibrary.jar -C out com
 
 # Use
 Every solution uses files to read the input and standard output to display the answer. The program takes a command line argument to tell it the name of the input file. If no input file is specified, the program will attempt to read from "input.txt", and will quit if no such file exists.
+
+# Bash Script
+I've added the script run-year.sh which takes in a year and will run all of the days for that year. First it rebuilds the shared library. It uses your SESSION cookie value (put in /.session) to download the puzzle input into input.txt for each day and rebuild the solution class. Then, it checks to see if you've solved that puzzle. If you have, it verifies the correct answer against the output of the program. If not, it attempts to submit. Either way, if the answer is wrong, it immediately stops executing.

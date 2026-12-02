@@ -11,19 +11,17 @@ public class Main {
         // The depth of the cave, from input
         int depth = Integer.parseInt(sc.nextLine().split(" ")[1]);
         // The coordinates of the man's friend
-        String[] coordinates = sc.nextLine().split(" ")[1].split(",");
-        int targetX = Integer.parseInt(coordinates[0]);
-        int targetY = Integer.parseInt(coordinates[1]);
+        int[] coordinates = Library.intSplit(sc.nextLine().split(" ")[1],",");
         // The list of all recorded erosions by coordinates
         HashMap<String,Long> erosions = new HashMap<>();
 
         // The total amount of risk
         int part1 = 0;
         // Loop through every square between the mouth and the target
-        for (int i=0; i<=targetY; ++i){
-            for (int j=0; j<=targetX; ++j){
+        for (int i=0; i<=coordinates[1]; ++i){
+            for (int j=0; j<=coordinates[0]; ++j){
                 // Calculate erosion
-                if (i == 0 && j == 0 || i == targetY && j == targetX){
+                if (i == 0 && j == 0 || i == coordinates[1] && j == coordinates[0]){
                     // Erosion is 0 at target and mouth
                     erosions.put(j + " " + i,depth % 20183L);
                 }else if (i == 0){
@@ -73,10 +71,10 @@ public class Main {
 
         // The current minimum distance, starting with the maximum
         // possible distance, assuming a tool change every step
-        int part2 = (targetX + targetY) * 8 + 7;
+        int part2 = (coordinates[0] + coordinates[1]) * 8 + 7;
         // The limits of the calculated erosions
-        int maxX = targetX;
-        int maxY = targetY;
+        int maxX = coordinates[0];
+        int maxY = coordinates[1];
         // Continue until all states have been searched
         while (!states.isEmpty()){
             // Take the state
@@ -89,7 +87,7 @@ public class Main {
             int tool = Integer.parseInt(split[2]);
             int dist = dists.get(state);
             // Trim states that can't beat the best even with no tool changes
-            if (dist + Math.abs(targetX-x) + Math.abs(targetY-y) >= part2){
+            if (dist + Math.abs(coordinates[0]-x) + Math.abs(coordinates[1]-y) >= part2){
                 continue;
             }
 
@@ -129,7 +127,7 @@ public class Main {
                 }
 
                 // If the new location is the target
-                if (newX == targetX && newY == targetY){
+                if (newX == coordinates[0] && newY == coordinates[1]){
                     // Get the new values
                     int newTerrain = 0;
                     int newDist = dist + 1;
@@ -165,7 +163,7 @@ public class Main {
                 if (dists.containsKey(newState) && newDist >= dists.get(newState)){
                     continue;
                 }
-                if (newDist + Math.abs(targetX-newX) + Math.abs(targetY-newY) >= part2){
+                if (newDist + Math.abs(coordinates[0]-newX) + Math.abs(coordinates[1]-newY) >= part2){
                     continue;
                 }
 

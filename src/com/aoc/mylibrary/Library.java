@@ -180,7 +180,15 @@ public class Library {
     }
 
     public static void print(String part1, String part2, String name){
-        System.out.println(name + "\nPart 1:\n" + part1 + "\n\nPart 2:\n" + part2 + "\n");
+        System.out.println("=============================================");
+        System.out.println(name);
+        System.out.println("=============================================");
+        System.out.println("Part 1:");
+        System.out.println(part1);
+        System.out.println();
+        System.out.println("Part 2:");
+        System.out.println(part2);
+        System.out.println();
     }
 
     public static long GCD(long a, long b){
@@ -271,7 +279,7 @@ public class Library {
         }
         return string.substring(start,end);
     }
-
+    
     public static String pad(String string, char c, int length, boolean left){
         while (string.length() < length){
             if (left){
@@ -432,12 +440,6 @@ public class Library {
     }
 
     public static String md5(String string, boolean fill){
-        String hash = md5(string);
-        pad(hash,'0',32,true);
-        return hash;
-    }
-
-    public static String md5(String string){
         // Create the hasher
         MessageDigest md;
         try{
@@ -447,7 +449,17 @@ public class Library {
         }
         // Find the hash of the string
         md.update(string.getBytes(),0,string.length());
-        return new BigInteger(1,md.digest()).toString(16);
+        String hash = new BigInteger(1,md.digest()).toString(16);
+
+        if (fill){
+            hash = pad(hash,'0',32,true);
+        }
+
+        return hash;
+    }
+
+    public static String md5(String string){
+        return md5(string,false);
     }
 
     public static BigInteger[] crossProduct(BigInteger[] a, BigInteger[] b){

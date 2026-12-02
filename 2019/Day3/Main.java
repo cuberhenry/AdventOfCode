@@ -1,120 +1,83 @@
-/*
-Henry Anderson
-Advent of Code 2019 Day 3 https://adventofcode.com/2019/day/3
-Input: https://adventofcode.com/2019/day/3/input
-1st command line argument is which part of the daily puzzle to solve
-2nd command line argument is the file name of the input, defaulted to
-    "input.txt"
-*/
+import com.aoc.mylibrary.*;
 import java.util.*;
 import java.io.*;
+
 public class Main {
-    // The desired problem to solve
-    static int PART;
-    static Scanner sc;
-    // The file containing the puzzle input
-    static String FILE_NAME = "input.txt";
+    final private static String name = "Day 3: Crossed Wires";
     public static void main(String args[]) {
-        if (args.length < 1 || args.length > 2){
-            System.out.println("Wrong number of arguments");
-            return;
-        }
-        // Take in the part and file name
-        try {
-            PART = Integer.parseInt(args[0]);
-        } catch (Exception e){}
-        if (!(PART == 1 || PART == 2)){
-            System.out.println("Part can only be 1 or 2");
-            return;
-        }
-        if (args.length == 2){
-            FILE_NAME = args[1];
-        }
-        try {
-            sc = new Scanner(new File(FILE_NAME));
-        }catch (Exception e){
-            System.out.println("File not found");
-            return;
-        }
-        // Take in the directions for the first wire
-        String[] wire = sc.nextLine().split(",");
-        // The path the first wire takes
+        String[][] wires = Library.getStringMatrix(args,",");
+        
+        // The path the wires take
         HashMap<String,Integer> wirePath1 = new HashMap<>();
+        HashMap<String,Integer> wirePath2 = new HashMap<>();
         // The current values for the first wire
-        int x = 0;
-        int y = 0;
+        int[] coords = new int[2];
         int dist = 0;
 
         // Loop through each input instruction
-        for (int i=0; i<wire.length; ++i){
+        for (String instruction : wires[0]){
             // Take in the number of steps to take in the given direction
-            int steps = Integer.parseInt(wire[i].substring(1));
+            int steps = Integer.parseInt(.substring(1));
             // Loop through each step
             for (int j=0; j<steps; ++j){
                 // Increase distance
                 ++dist;
                 // Take a step
-                switch(wire[i].charAt(0)){
-                    case 'U' -> ++y;
-                    case 'R' -> ++x;
-                    case 'D' -> --y;
-                    case 'L' -> --x;
+                switch(instruction.charAt(0)){
+                    case 'U' -> ++coords[1];
+                    case 'R' -> ++coords[0];
+                    case 'D' -> --coords[1];
+                    case 'L' -> --coords[0];
                 }
                 // If unvisited, add the current distance
-                if (!wirePath1.containsKey(x + " " + y)){
-                    wirePath1.put(x + " " + y,dist);
+                ArrayState state = new ArrayState(coords);
+                if (!wirePath1.containsKey(state)){
+                    wirePath1.put(state,dist);
                 }
             }
         }
 
-        // Take in the directions for the next wire
-        wire = sc.nextLine().split(",");
-        // The path the second wire takes
-        HashMap<String,Integer> wirePath2 = new HashMap<>();
-        // The current values for the first wire
-        x = 0;
-        y = 0;
+        // The current values for the second wire
+        coords = new int[2];
         dist = 0;
 
         // The minimum distance to the interesection
-        int minDist = Integer.MAX_VALUE;
+        int part1 = Integer.MAX_VALUE;
+        int part2 = Integer.MAX_VALUE;
 
         // Loop through each input instruction
-        for (int i=0; i<wire.length; ++i){
+        for (String instruction : wires[1]){
             // Take in the number of steps to move in the given direction
-            int steps = Integer.parseInt(wire[i].substring(1));
+            int steps = Integer.parseInt(instruction.substring(1));
             // Loop through each step
             for (int j=0; j<steps; ++j){
                 // Increase distance
                 ++dist;
                 // Take a step
-                switch(wire[i].charAt(0)){
-                    case 'U' -> ++y;
-                    case 'R' -> ++x;
-                    case 'D' -> --y;
-                    case 'L' -> --x;
+                switch(instruction.charAt(0)){
+                    case 'U' -> ++coords[1];
+                    case 'R' -> ++coords[0];
+                    case 'D' -> --coords[1];
+                    case 'L' -> --coords[0];
                 }
                 // If unvisited, add the current distance
-                if (!wirePath2.containsKey(x + " " + y)){
-                    wirePath2.put(x + " " + y,dist);
+                ArrayState state = new ArrayState(coords);
+                if (!wirePath2.containsKey(state)){
+                    wirePath2.put(state,dist);
                 }
 
                 // If this is a crossing between the wires
-                if (wirePath1.containsKey(x + " " + y)){
+                if (wirePath1.containsKey(state)){
                     // Part 1 finds the minimum Manhattan distance to the intersection
-                    if (PART == 1){
-                        minDist = Math.min(minDist,Math.abs(x) + Math.abs(y));
-                    }
+                    part1 = Math.min(minDist,Math.abs(x) + Math.abs(y));
 
                     // Part 2 finds the minimum wire distance to the intersection
-                    if (PART == 2){
-                        minDist = Math.min(minDist,wirePath1.get(x + " " + y) + wirePath2.get(x + " " + y));
-                    }
+                    part2 = Math.min(minDist,wirePath1.get(state) + wirePath2.get(state));
                 }
             }
         }
 
         // Print the answer
-        System.out.println(minDist);
+        Library.print(part1,part2,name);
     }
 }
