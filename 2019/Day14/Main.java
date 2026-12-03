@@ -1,14 +1,9 @@
-/*
-Henry Anderson
-Advent of Code 2019 Day 14 https://adventofcode.com/2019/day/14
-Input: https://adventofcode.com/2019/day/14/input
-1st command line argument is which part of the daily puzzle to solve
-2nd command line argument is the file name of the input, defaulted to
-    "input.txt"
-*/
-import java.util.*;
-import java.io.*;
+import com.aoc.mylibrary.Library;
+import java.util.ArrayList;
+import java.util.HashMap;
+
 public class Main {
+    final private static String name = "Day 14: Space Stoichiometry";
     // A class to simplify reaction access
     private static class Reaction {
         // The amount of the product
@@ -38,38 +33,12 @@ public class Main {
             return reactants;
         }
     }
-    // The desired problem to solve
-    static int PART;
-    static Scanner sc;
-    // The file containing the puzzle input
-    static String FILE_NAME = "input.txt";
     public static void main(String args[]) {
-        if (args.length < 1 || args.length > 2){
-            System.out.println("Wrong number of arguments");
-            return;
-        }
-        // Take in the part and file name
-        try {
-            PART = Integer.parseInt(args[0]);
-        } catch (Exception e){}
-        if (!(PART == 1 || PART == 2)){
-            System.out.println("Part can only be 1 or 2");
-            return;
-        }
-        if (args.length == 2){
-            FILE_NAME = args[1];
-        }
-        try {
-            sc = new Scanner(new File(FILE_NAME));
-        }catch (Exception e){
-            System.out.println("File not found");
-            return;
-        }
+        String[] input = Library.getStringArray(args);
         // Take in all compounds and their reactions in no order
         ArrayList<String> unsortedC = new ArrayList<>();
         ArrayList<Reaction> unsortedR = new ArrayList<>();
-        while (sc.hasNext()){
-            String line = sc.nextLine();
+        for (String line : input){
             String[] split = line.split(" ");
             // Get the last item, the created compound
             unsortedC.add(split[split.length-1]);
@@ -105,35 +74,28 @@ public class Main {
         // Remove the ORE placeholder as it has no reaction
         compounds.remove(0);
 
-        // The number of ore required to make one fuel
-        long ore = getOreForFuel(compounds,reactions,1);
-
         // Part 1 finds the number of ore required to make one fuel
-        if (PART == 1){
-            System.out.println(ore);
-        }
+        long part1 = getOreForFuel(compounds,reactions,1);
 
         // Part 2 finds the number of fuel that can be made from 1 trillion ore
-        if (PART == 2){
-            // The lower limit disregards excess
-            long fuel = (1000000000000L / ore + 1);
-            // Upper limit assumption
-            long max = fuel * 2;
+        // The lower limit disregards excess
+        long part2 = (1000000000000L / part1 + 1);
+        // Upper limit assumption
+        long max = part2 * 2;
 
-            // Continue until they meet
-            while (max - 1 > fuel){
-                // Binary search
-                long middle = (max+fuel) / 2;
-                if (getOreForFuel(compounds,reactions,middle) > 1000000000000L){
-                    max = middle;
-                }else{
-                    fuel = middle;
-                }
+        // Continue until they meet
+        while (max - 1 > part2){
+            // Binary search
+            long middle = (max+part2) / 2;
+            if (getOreForFuel(compounds,reactions,middle) > 1000000000000L){
+                max = middle;
+            }else{
+                part2 = middle;
             }
-
-            // Print the answer
-            System.out.println(fuel);
         }
+
+        // Print the answer
+        Library.print(part1,part2,name);
     }
 
     // Finds the number of ore required to make a certain amount of fuel

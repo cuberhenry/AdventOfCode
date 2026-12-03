@@ -1,53 +1,22 @@
-/*
-Henry Anderson
-Advent of Code 2019 Day 15 https://adventofcode.com/2019/day/15
-Input: https://adventofcode.com/2019/day/15/input
-1st command line argument is which part of the daily puzzle to solve
-2nd command line argument is the file name of the input, defaulted to
-    "input.txt"
-*/
-import java.util.*;
-import java.io.*;
+import com.aoc.mylibrary.ArrayState;
 import com.aoc.mylibrary.IntCode;
 import com.aoc.mylibrary.Library;
+import java.util.HashMap;
+import java.util.Stack;
+
 public class Main {
-    // The desired problem to solve
-    static int PART;
-    static Scanner sc;
-    // The file containing the puzzle input
-    static String FILE_NAME = "input.txt";
+    final private static String name = "Day 15: Oxygen System";
     public static void main(String args[]) {
-        if (args.length < 1 || args.length > 2){
-            System.out.println("Wrong number of arguments");
-            return;
-        }
-        // Take in the part and file name
-        try {
-            PART = Integer.parseInt(args[0]);
-        } catch (Exception e){}
-        if (!(PART == 1 || PART == 2)){
-            System.out.println("Part can only be 1 or 2");
-            return;
-        }
-        if (args.length == 2){
-            FILE_NAME = args[1];
-        }
-        try {
-            sc = new Scanner(new File(FILE_NAME));
-        }catch (Exception e){
-            System.out.println("File not found");
-            return;
-        }
         // Create the program
-        IntCode program = new IntCode(sc.nextLine());
+        IntCode program = Library.getIntCode(args);
 
         // The map of grid pieces found so far
-        HashMap<String,Character> map = new HashMap<>();
+        HashMap<ArrayState,Character> map = new HashMap<>();
         // The coordinates of the droid
         int x = 0;
         int y = 0;
         // Starts on an open spot
-        map.put("0 0",'.');
+        map.put(new ArrayState(new int[2]),'.');
 
         // All of the moves performed from the starting spot
         Stack<Integer> moves = new Stack<>();
@@ -60,16 +29,16 @@ public class Main {
         while (true){
             // The direction in which to look
             int dir;
-            if (!map.containsKey(x + " " + (y+1))){
+            if (!map.containsKey(new ArrayState(new int[] {x,y+1}))){
                 // Look north
                 dir = 1;
-            }else if (!map.containsKey(x + " " + (y-1))){
+            }else if (!map.containsKey(new ArrayState(new int[] {x,y-1}))){
                 // Look south
                 dir = 2;
-            }else if (!map.containsKey((x-1) + " " + y)){
+            }else if (!map.containsKey(new ArrayState(new int[] {x-1,y}))){
                 // Look west
                 dir = 3;
-            }else if (!map.containsKey((x+1) + " " + y)){
+            }else if (!map.containsKey(new ArrayState(new int[] {x+1,y}))){
                 // Look east
                 dir = 4;
             }else{
@@ -103,17 +72,18 @@ public class Main {
                 case 3 -> {--newX;}
                 case 4 -> {++newX;}
             }
+            ArrayState state = new ArrayState(new int[] {newX,newY});
             // Wall, don't move
             if (response == 0){
                 // Add a wall there
-                map.put(newX + " " + newY,'#');
+                map.put(state,'#');
             }else{
                 // The move actually happened
                 moves.push(dir);
                 x = newX;
                 y = newY;
                 // Add an open spot
-                map.put(newX + " " + newY,'.');
+                map.put(state,'.');
                 // If it's the oxygen tank, save the coordinates
                 if (response == 2){
                     oxygenX = x;
@@ -123,13 +93,11 @@ public class Main {
         }
         
         // Part 1 finds the distance from start to the oxygen tank
-        if (PART == 1){
-            System.out.println(Library.BFS(map,oxygenX,oxygenY,0,0));
-        }
-
+        long part1 = Library.BFS(map,oxygenX,oxygenY,0,0);
         // Part 2 finds the number of minutes to fill the whole ship with oxygen
-        if (PART == 2){
-            System.out.println(Library.BFS(map,oxygenX,oxygenY));
-        }
+        long part2 = Library.BFS(map,oxygenX,oxygenY);
+
+        // Print the answer
+        Library.print(part1,part2,name);
     }
 }

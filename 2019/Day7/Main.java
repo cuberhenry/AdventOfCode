@@ -1,20 +1,24 @@
-import java.util.*;
+import java.util.List;
 import com.aoc.mylibrary.IntCode;
 import com.aoc.mylibrary.Library;
+import com.aoc.mylibrary.PermutationList;
 
 public class Main {
     final private static String name = "Day 7: Amplification Circuit";
     public static void main(String args[]) {
-        String line = sc.nextLine();
+        String line = Library.getString(args);
 
         // Find all permutations of the phase settings
-        PermutationList<Integer> permutations = new PermutationList<>(new int[] {0,1,2,3,4});
+        PermutationList<Integer> permutations = new PermutationList<>();
+        for (int i=0; i<5; ++i){
+            permutations.add(i);
+        }
 
         // The highest result
         long part1 = Integer.MIN_VALUE;
         long part2 = Integer.MIN_VALUE;
         // Loop through every permutation
-        for (ArrayList<Integer> settings : permutations){
+        for (List<Integer> settings : permutations){
             // The result of the amplification
             long output = 0;
             // The IntCode programs

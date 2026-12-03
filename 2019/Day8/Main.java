@@ -1,45 +1,15 @@
-/*
-Henry Anderson
-Advent of Code 2019 Day 8 https://adventofcode.com/2019/day/8
-Input: https://adventofcode.com/2019/day/8/input
-1st command line argument is which part of the daily puzzle to solve
-2nd command line argument is the file name of the input, defaulted to
-    "input.txt"
-*/
-import java.util.*;
-import java.io.*;
+import com.aoc.mylibrary.Library;
+
 public class Main {
-    // The desired problem to solve
-    static int PART;
-    static Scanner sc;
-    // The file containing the puzzle input
-    static String FILE_NAME = "input.txt";
+    final private static String name = "Day 8: Space Image Format";
     public static void main(String args[]) {
-        if (args.length < 1 || args.length > 2){
-            System.out.println("Wrong number of arguments");
-            return;
-        }
-        // Take in the part and file name
-        try {
-            PART = Integer.parseInt(args[0]);
-        } catch (Exception e){}
-        if (!(PART == 1 || PART == 2)){
-            System.out.println("Part can only be 1 or 2");
-            return;
-        }
-        if (args.length == 2){
-            FILE_NAME = args[1];
-        }
-        try {
-            sc = new Scanner(new File(FILE_NAME));
-        }catch (Exception e){
-            System.out.println("File not found");
-            return;
-        }
+        // Take in the input
+        String input = Library.getString(args);
+
         // The minimum number of 0s in a layer
         int minZeros = Integer.MAX_VALUE;
         // The number of 1s times the number of 2s
-        int answer = 0;
+        int part1 = 0;
         // The grid so far, starting all transparent
         int[][] grid = new int[6][25];
         for (int i=0; i<6; ++i){
@@ -48,8 +18,6 @@ public class Main {
             }
         }
         
-        // Take in the input
-        String input = sc.nextLine();
         int pointer = 0;
         // Loop through every layer
         while (pointer < input.length()){
@@ -67,30 +35,26 @@ public class Main {
                     ++pointer;
                 }
             }
+            // Part 1 finds #1 * #2 where #0 is the least in a layer
             // If it's a new min, save the new answer
             if (counts[0] < minZeros){
                 minZeros = counts[0];
-                answer = counts[1] * counts[2];
+                part1 = counts[1] * counts[2];
             }
         }
 
-        // Part 1 finds #1 * #2 where #0 is the least in a layer
-        if (PART == 1){
-            System.out.println(answer);
+        // Convert the grid to booleans
+        boolean[][] picture = new boolean[6][25];
+        for (int i=0; i<grid.length; ++i){
+            for (int j=0; j<grid[i].length; ++j){
+                picture[i][j] = grid[i][j] == 1;
+            }
         }
 
         // Part 2 finds the resulting picture
-        if (PART == 2){
-            for (int i=0; i<6; ++i){
-                for (int j=0; j<25; ++j){
-                    if (grid[i][j] == 1){
-                        System.out.print('#');
-                    }else{
-                        System.out.print(' ');
-                    }
-                }
-                System.out.println();
-            }
-        }
+        String part2 = Library.read(picture);
+
+        // Print the answer
+        Library.print(part1,part2,name);
     }
 }

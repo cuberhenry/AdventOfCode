@@ -1,71 +1,76 @@
-/*
-Henry Anderson
-Advent of Code 2019 Day 11 https://adventofcode.com/2019/day/11
-Input: https://adventofcode.com/2019/day/11/input
-1st command line argument is which part of the daily puzzle to solve
-2nd command line argument is the file name of the input, defaulted to
-    "input.txt"
-*/
-import java.util.*;
-import java.io.*;
+import com.aoc.mylibrary.ArrayState;
 import com.aoc.mylibrary.IntCode;
-public class Main {
-    // The desired problem to solve
-    static int PART;
-    static Scanner sc;
-    // The file containing the puzzle input
-    static String FILE_NAME = "input.txt";
-    public static void main(String args[]) {
-        if (args.length < 1 || args.length > 2){
-            System.out.println("Wrong number of arguments");
-            return;
-        }
-        // Take in the part and file name
-        try {
-            PART = Integer.parseInt(args[0]);
-        } catch (Exception e){}
-        if (!(PART == 1 || PART == 2)){
-            System.out.println("Part can only be 1 or 2");
-            return;
-        }
-        if (args.length == 2){
-            FILE_NAME = args[1];
-        }
-        try {
-            sc = new Scanner(new File(FILE_NAME));
-        }catch (Exception e){
-            System.out.println("File not found");
-            return;
-        }
-        // Create the program
-        IntCode program = new IntCode(sc.nextLine());
+import com.aoc.mylibrary.Library;
+import java.util.ArrayList;
+import java.util.HashMap;
 
-        // List of white squares
-        HashMap<String,Boolean> painted = new HashMap<>();
-        // The coordinates of the robot
-        int x = 0;
-        int y = 0;
-        int dir = 0;
-        // The bounds of the white paint
+public class Main {
+    final private static String name = "Day 11: Space Police";
+    public static void main(String args[]) {
+        // Get the input
+        String input = Library.getString(args);
+
+        // The list of white panels
+        HashMap<ArrayState,Boolean> painted = new HashMap<>();
+        // Part 1 finds the number of squares painted starting on black
+        paint(painted,input);
+        int part1 = painted.size();
+
+        // Part 2 finds the message painted starting on white
+        painted.clear();
+        painted.put(new ArrayState(new int[] {0,0}),true);
+        paint(painted,input);
+
+        // Find the bounds of the white paint
         int minX = Integer.MAX_VALUE;
         int minY = Integer.MAX_VALUE;
         int maxX = Integer.MIN_VALUE;
         int maxY = Integer.MIN_VALUE;
-
-        // Part 1 finds the number of squares painted starting on black
-        // Part 2 finds the message painted starting on white
-        if (PART == 2){
-            painted.put("0 0",true);
+        for (ArrayState panel : painted.keySet()){
+            if (painted.get(panel)){
+                int x = panel.getArray()[0];
+                int y = panel.getArray()[1];
+                // Save the new boundaries
+                minX = Math.min(minX,x);
+                maxX = Math.max(maxX,x);
+                minY = Math.min(minY,y);
+                maxY = Math.max(maxY,y);
+            }
         }
-        
+
+        // Convert the painted panels into a grid
+        boolean[][] grid = new boolean[maxY-minY+1][maxX-minX+1];
+        for (int i=maxY; i>=minY; --i){
+            for (int j=minX; j<=maxX; ++j){
+                ArrayState pos = new ArrayState(new int[] {j,i});
+                grid[grid.length-i+minY-1][j-minX] = painted.getOrDefault(pos,false);
+            }
+        }
+        // Read the message
+        String part2 = Library.read(grid);
+
+        // Print the answer
+        Library.print(part1,part2,name);
+    }
+
+    private static void paint(HashMap<ArrayState,Boolean> painted, String instructions){
+        // Create the program
+        IntCode program = new IntCode(instructions);
+
+        // The coordinates of the robot
+        int x = 0;
+        int y = 0;
+        int dir = 0;
+
         // Continue until the program finishes
         while (!program.isFinished()){
+            ArrayState pos = new ArrayState(new int[] {x,y});
             // Give the robot whether it's on white or black
-            program.addInput(painted.containsKey(x + " " + y) && painted.get(x + " " + y) ? 1 : 0);
+            program.addInput(painted.getOrDefault(pos,false) ? 1 : 0);
             // Get the output
             ArrayList<Long> output = program.run();
             // Add whether the spot is painted white or black
-            painted.put(x + " " + y,output.getFirst() == 1);
+            painted.put(pos,output.getFirst() == 1);
             // Move the droid in the given direction
             dir = (int)(dir + 2 * output.getLast() + 3) % 4;
             switch(dir){
@@ -73,27 +78,6 @@ public class Main {
                 case 1 -> {++x;}
                 case 2 -> {--y;}
                 case 3 -> {--x;}
-            }
-
-            // Save the new boundaries
-            minX = Math.min(minX,x);
-            maxX = Math.max(maxX,x);
-            minY = Math.min(minY,y);
-            maxY = Math.max(maxY,y);
-        }
-
-        if (PART == 1){
-            // Print the answer
-            System.out.println(painted.size());
-        }
-
-        if (PART == 2){
-            // Print the message
-            for (int i=maxY; i>=minY; --i){
-                for (int j=minX; j<=maxX; ++j){
-                    System.out.print(painted.containsKey(j + " " + i) && painted.get(j + " " + i) ? '#' : ' ');
-                }
-                System.out.println();
             }
         }
     }

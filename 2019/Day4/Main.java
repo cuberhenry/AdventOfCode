@@ -1,7 +1,7 @@
 import com.aoc.mylibrary.Library;
 
 public class Main {
-    final private static String name = "Day 3: Crossed Wires";
+    final private static String name = "Day 4: Secure Container";
     public static void main(String args[]) {
         // Take in the input
         int[] range = Library.getIntArray(args,"-");

@@ -1,71 +1,42 @@
-/*
-Henry Anderson
-Advent of Code 2019 Day 18 https://adventofcode.com/2019/day/18
-Input: https://adventofcode.com/2019/day/18/input
-1st command line argument is which part of the daily puzzle to solve
-2nd command line argument is the file name of the input, defaulted to
-    "input.txt"
-*/
-import java.util.*;
-import java.io.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedList;
+import java.util.PriorityQueue;
+
+import com.aoc.mylibrary.ArrayState;
+import com.aoc.mylibrary.IntCode;
+import com.aoc.mylibrary.Library;
+
 public class Main {
-    // The desired problem to solve
-    static int PART;
-    static Scanner sc;
-    // The file containing the puzzle input
-    static String FILE_NAME = "input.txt";
+    final private static String name = "Day 18: Many-Worlds Interpretation";
     public static void main(String args[]) {
-        if (args.length < 1 || args.length > 2){
-            System.out.println("Wrong number of arguments");
-            return;
-        }
-        // Take in the part and file name
-        try {
-            PART = Integer.parseInt(args[0]);
-        } catch (Exception e){}
-        if (!(PART == 1 || PART == 2)){
-            System.out.println("Part can only be 1 or 2");
-            return;
-        }
-        if (args.length == 2){
-            FILE_NAME = args[1];
-        }
-        try {
-            sc = new Scanner(new File(FILE_NAME));
-        }catch (Exception e){
-            System.out.println("File not found");
-            return;
-        }
-        // The input map
-        ArrayList<String> map = new ArrayList<>();
-        // A breadth first search, prioritizing least steps
-        PriorityQueue<String> bfs = new PriorityQueue<>((a,b) -> {
-            return Integer.compare(Integer.parseInt(a.split(" ")[0]),Integer.parseInt(b.split(" ")[0]));
-        });
+        // Take in the input
+        char[][] map = Library.getCharMatrix(args);
+        
         // The value when all keys have been collected
         int numKeys = 0;
 
         // Take in every line
-        while (sc.hasNext()){
-            String line = sc.nextLine();
-            for (int i=0; i<line.length(); ++i){
+        for (int i=0; i<map.length; ++i){
+            for (int j=0; j<map[i].length; ++j){
                 // Save initial position
-                if (line.charAt(i) == '@'){
-                    bfs.add("0 " + i + " " + map.size() + " 0");
-                }else if (Character.isLowerCase(line.charAt(i))){
+                if (map[i][j] == '@'){
+                    bfs.add(new ArrayState(new int[] {0,j,i,0}));
+                }else if (Character.isLowerCase(map[i][j])){
                     // Add the key
                     numKeys = (numKeys << 1) + 1;
                 }
             }
-            map.add(line);
         }
 
         // Block out dead ends
         // Loop through each inner square
-        for (int i=1; i<map.size()-1; ++i){
-            for (int j=1; j<map.get(i).length(); ++j){
+        for (int i=1; i<map.length-1; ++i){
+            for (int j=1; j<map[i].length-1; ++j){
                 // If it's currently open
-                if (map.get(i).charAt(j) == '.'){
+                if (map[i][j] == '.'){
                     // The number of adjacent walls
                     int count = 0;
                     // Look in each direction
@@ -79,14 +50,14 @@ public class Main {
                             case 3 -> {--newJ;}
                         }
                         // It's a wall
-                        if (map.get(newI).charAt(newJ) == '#'){
+                        if (map[newI][newJ] == '#'){
                             ++count;
                         }
                     }
 
                     // If it has three walls, it's a dead end; fill it in
                     if (count >= 3){
-                        map.set(i,map.get(i).substring(0,j) + '#' + map.get(i).substring(j+1));
+                        map[i][j] = '#';
                         // Back up to check if this made a new dead end
                         --i;
                         --j;
@@ -99,14 +70,20 @@ public class Main {
         // Part 2 splits you into 4 coordinates
         if (PART == 2){
             // Get the initial coordinates
-            String[] split = bfs.remove().split(" ");
-            int x = Integer.parseInt(split[1]);
-            int y = Integer.parseInt(split[2]);
+            int[] array = bfs.remove().getArray();
+            int x = array[1];
+            int y = array[2];
 
             // Replace the center of the map as described in the problem
-            map.set(y-1,map.get(y-1).substring(0,x-1) + ".#." + map.get(y-1).substring(x+2));
-            map.set(y,map.get(y).substring(0,x-1) + "###" + map.get(y).substring(x+2));
-            map.set(y+1,map.get(y+1).substring(0,x-1) + ".#." + map.get(y+1).substring(x+2));
+            map[y-1][x-1] = '.';
+            map[y-1][x] = '#';
+            map[y-1][x+1] = '.';
+            map[y][x-1] = '#';
+            map[y][x] = '#';
+            map[y][x+1] = '#';
+            map[y+1][x-1] = '.';
+            map[y+1][x] = '#';
+            map[y+1][x+1] = '#';
 
             // Add the new first state, including all robots' coordinates
             bfs.add("0 " + (x-1) + " " + (y-1)
@@ -116,9 +93,16 @@ public class Main {
         }
 
         // History as to not repeat
-        HashMap<String,Integer> history = new HashMap<>();
+        HashMap<ArrayState,Integer> history = new HashMap<>();
         // Add the initial state into history
         history.put(bfs.peek().substring(bfs.peek().indexOf(" ")+1),0);
+    }
+
+    private static int bfs(char[][] map, ArrayState initial){
+        // A breadth first search, prioritizing least steps
+        PriorityQueue<ArrayState> bfs = new PriorityQueue<>((a,b) -> {
+            return Integer.compare(a.getArray()[0],b.getArray()[0]);
+        });
 
         // Continue until all possibilities have been searched
         while (!bfs.isEmpty()){
@@ -137,9 +121,8 @@ public class Main {
 
             // If all keys have been found, this is the best state
             if (stateKeys == numKeys){
-                // Print the answer
-                System.out.println(steps);
-                return;
+                // Return the answer
+                return steps;
             }
 
             // Loop through each being

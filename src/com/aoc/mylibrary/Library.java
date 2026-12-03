@@ -64,7 +64,7 @@ public class Library {
         return Integer.parseInt(getString(args));
     }
 
-    public static int[] getDigitArrayArray(String[] args){
+    public static int[] getDigitArray(String[] args){
         char[] chars = getCharArray(args);
         int[] array = new int[chars.length];
         for (int i=0; i<chars.length; ++i){
@@ -94,17 +94,17 @@ public class Library {
         return array;
     }
 
-    public static char[][] getCharMatrix(String[] args){
-        Scanner sc = getScanner(args);
-        ArrayList<String> input = new ArrayList<>();
-        while (sc.hasNext()){
-            input.add(sc.nextLine());
-        }
-        char[][] grid = new char[input.size()][];
-        for (int i=0; i<input.size(); ++i){
-            grid[i] = input.get(i).toCharArray();
+    public static char[][] getCharMatrix(String string){
+        String[] split = string.split("\n");
+        char[][] grid = new char[split.length][];
+        for (int i=0; i<split.length; ++i){
+            grid[i] = split[i].toCharArray();
         }
         return grid;
+    }
+
+    public static char[][] getCharMatrix(String[] args){
+        return getCharMatrix(getString(args));
     }
 
     public static char[][][] getCharTensor(String[] args, String delim){
@@ -145,6 +145,17 @@ public class Library {
         return matrix;
     }
 
+    public static int[][][] getIntTensor(String[] args, String delim1, String delim2, String delim3){
+        String[][] split = getStringMatrix(args,delim1,delim2);
+        int[][][] tensor = new int[split.length][split[0].length][];
+        for (int i=0; i<split.length; ++i){
+            for (int j=0; j<split[i].length; ++j){
+                tensor[i][j] = intSplit(split[i][j],delim3);
+            }
+        }
+        return tensor;
+    }
+
     public static long[][] getLongMatrix(String[] args, String delim){
         return getLongMatrix(args,"\n",delim);
     }
@@ -167,6 +178,23 @@ public class Library {
         return assembly;
     }
 
+    public static ArrayList<ArrayState> getArrayStateList(String[] args){
+        ArrayList<ArrayState> states = new ArrayList<>();
+        char[][] grid = getCharMatrix(args);
+        for (int i=0; i<grid.length; ++i){
+            for (int j=0; j<grid[i].length; ++j){
+                if (grid[i][j] == '#'){
+                    states.add(new ArrayState(new int[] {j,i}));
+                }
+            }
+        }
+        return states;
+    }
+
+    public static IntCode getIntCode(String[] args){
+        return new IntCode(getString(args));
+    }
+
     public static void print(long part1, long part2, String name){
         print(part1+"",part2+"",name);
     }
@@ -180,9 +208,7 @@ public class Library {
     }
 
     public static void print(String part1, String part2, String name){
-        System.out.println("=============================================");
-        System.out.println(name);
-        System.out.println("=============================================");
+        System.out.println("--- " + name + " ---");
         System.out.println("Part 1:");
         System.out.println(part1);
         System.out.println();
@@ -192,6 +218,8 @@ public class Library {
     }
 
     public static long GCD(long a, long b){
+        a = Math.abs(a);
+        b = Math.abs(b);
         if (b == 0){
             return a;
         }
@@ -202,20 +230,19 @@ public class Library {
         return (a / GCD(a,b)) * b;
     }
 
-    public static int BFS(HashMap<String,Character> map, int sourceX, int sourceY, int destX, int destY){
-        HashSet<String> history = new HashSet<>();
-        Queue<String> queue = new LinkedList<>();
-        queue.add(sourceX + " " + sourceY);
+    public static int BFS(HashMap<ArrayState,Character> map, int sourceX, int sourceY, int destX, int destY){
+        HashSet<ArrayState> history = new HashSet<>();
+        Queue<ArrayState> queue = new LinkedList<>();
+        queue.add(new ArrayState(new int[] {sourceX,sourceY}));
         int steps = 0;
         while (!queue.isEmpty()){
             ++steps;
-            Queue<String> newQueue = new LinkedList<>();
+            Queue<ArrayState> newQueue = new LinkedList<>();
             while (!queue.isEmpty()){
-                String line = queue.remove();
-                history.add(line);
-                String[] split = line.split(" ");
-                int x = Integer.parseInt(split[0]);
-                int y = Integer.parseInt(split[1]);
+                ArrayState state = queue.remove();
+                history.add(state);
+                int x = state.getArray()[0];
+                int y = state.getArray()[1];
 
                 for (int j=0; j<4; ++j){
                     int newX = x;
@@ -231,7 +258,7 @@ public class Library {
                         return steps;
                     }
 
-                    String newState = newX + " " + newY;
+                    ArrayState newState = new ArrayState(new int[] {newX,newY});
                     if (history.contains(newState) || queue.contains(newState) || newQueue.contains(newState)){
                         continue;
                     }
@@ -245,7 +272,7 @@ public class Library {
         return steps-1;
     }
 
-    public static int BFS(HashMap<String,Character> map, int sourceX, int sourceY){
+    public static int BFS(HashMap<ArrayState,Character> map, int sourceX, int sourceY){
         return BFS(map,sourceX,sourceY,Integer.MAX_VALUE,Integer.MAX_VALUE);
     }
 
@@ -574,7 +601,7 @@ public class Library {
                 for (int j=0; j<6; ++j){
                     for (int k=0; k<5; ++k){
                         hash <<= 1;
-                        if (display[j][i+k]){
+                        if (i+k<display[0].length && display[j][i+k]){
                             ++hash;
                         }
                     }
@@ -584,8 +611,8 @@ public class Library {
                 }else{
                     text = "ERROR: New Letter (" + hash + ")\n";
                     for (boolean[] row : display){
-                        for (int j=i; j<i+5; ++j){
-                            text += row[j] ? '#' : '.';
+                        for (int j=i; j<i+5 && j<row.length; ++j){
+                            text += row[j] ? '#' : ' ';
                         }
                         text += '\n';
                     }
@@ -612,7 +639,7 @@ public class Library {
             for (int j=0; j<10; ++j){
                 for (int k=0; k<6; ++k){
                     hash <<= 1;
-                    if (display[j][i+k]){
+                    if (i+k<display[0].length && display[j][i+k]){
                         ++hash;
                     }
                 }
@@ -622,8 +649,8 @@ public class Library {
             }else{
                 text = "ERROR: New Letter (" + hash + ")\n";
                 for (boolean[] row : display){
-                    for (int j=i; j<i+6; ++j){
-                        text += row[j] ? '#' : '.';
+                    for (int j=i; j<i+6 && j<row.length; ++j){
+                        text += row[j] ? '#' : ' ';
                     }
                     text += '\n';
                 }

@@ -3,6 +3,7 @@ package com.aoc.mylibrary;
 import java.util.Iterator;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Arrays;
 
 /**
  * An iterable list of permutations of a list
@@ -24,7 +25,7 @@ public class PermutationList<E> implements Iterable<List<E>> {
      * Constructor that converts an array to a list
      */
     public PermutationList(E[] array){
-        list = new ArrayList<>(array);
+        list = Arrays.asList(array);
     }
 
     /**

@@ -5,7 +5,7 @@ import java.util.HashMap;
 public class Main {
     final private static String name = "Day 6: Universal Orbit Map";
     public static void main(String args[]) {
-        String[][] input = Library.getStringMatrix(args,")");
+        String[][] input = Library.getStringMatrix(args,"\\)");
 
         // A list of all objects
         ArrayList<String> objects = new ArrayList<>();
