@@ -47,6 +47,19 @@ if [ ! -d "$YEAR_DIR" ]; then
     exit 1
 fi
 
+# Load session cookie
+if [ ! -f "$SESSION_FILE" ]; then
+    echo "Error: Session cookie file not found." >&2
+    exit 1
+fi
+
+SESSION=$(cat "$SESSION_FILE")
+
+if [ -z "$SESSION" ]; then
+    echo "Error: Session cookie is empty." >&2
+    exit 1
+fi
+
 # Recompile custom library
 if [ "$DIAGNOSTIC" = true ]; then
     echo "Compiling custom library..."
@@ -77,12 +90,13 @@ if [ "$DIAGNOSTIC" = true ]; then
 
         # Compile
         (
-            cd "$DAY_DIR"
-            curl -fsSL \
-                -H "Cookie: session=$SESSION" \
-                "https://adventofcode.com/$YEAR/day/$DAY/input" \
-                -o input.txt
-            javac -cp "../../mylibrary.jar" Main.java
+            cd "$DAY_DIR" && {
+                curl -fsSL \
+                    -H "Cookie: session=$SESSION" \
+                    "https://adventofcode.com/$YEAR/day/$DAY/input" \
+                    -o input.txt
+                javac -cp "../../mylibrary.jar" Main.java
+            }
         )
 
         # Benchmark
@@ -128,20 +142,6 @@ PYTHON
     echo ""
     echo "Diagnostics completed!"
     exit 0
-fi
-
-
-# Normal mode: load session cookie
-if [ ! -f "$SESSION_FILE" ]; then
-    echo "Error: Session cookie file not found." >&2
-    exit 1
-fi
-
-SESSION=$(cat "$SESSION_FILE")
-
-if [ -z "$SESSION" ]; then
-    echo "Error: Session cookie is empty." >&2
-    exit 1
 fi
 
 

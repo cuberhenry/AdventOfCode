@@ -11,3 +11,5 @@ Every solution uses files to read the input and standard output to display the a
 
 # Bash Script
 I've added the script run-year.sh which takes in a year and will run all of the days for that year. First it rebuilds the shared library. It uses your SESSION cookie value (put in /.session) to download the puzzle input into input.txt for each day and rebuild the solution class. Then, it checks to see if you've solved that puzzle. If you have, it verifies the correct answer against the output of the program. If not, it attempts to submit. Either way, if the answer is wrong, it immediately stops executing.
+
+The script can also be run with `--diagnostic` mode turned on. When this setting is enabled, instead of verifying the output, it will run each day 10 times by default (can be adjusted using `--runs [num]`) and output the time spent for each run, along with the average, min, and max for each day.
