@@ -1,44 +1,12 @@
-/*
-Henry Anderson
-Advent of Code 2019 Day 23 https://adventofcode.com/2019/day/23
-Input: https://adventofcode.com/2019/day/23/input
-1st command line argument is which part of the daily puzzle to solve
-2nd command line argument is the file name of the input, defaulted to
-    "input.txt"
-*/
-import java.util.*;
-import java.io.*;
+import java.util.ArrayList;
+
 import com.aoc.mylibrary.IntCode;
+import com.aoc.mylibrary.Library;
+
 public class Main {
-    // The desired problem to solve
-    static int PART;
-    static Scanner sc;
-    // The file containing the puzzle input
-    static String FILE_NAME = "input.txt";
+    final private static String name = "Day 23: Category Six";
     public static void main(String args[]) {
-        if (args.length < 1 || args.length > 2){
-            System.out.println("Wrong number of arguments");
-            return;
-        }
-        // Take in the part and file name
-        try {
-            PART = Integer.parseInt(args[0]);
-        } catch (Exception e){}
-        if (!(PART == 1 || PART == 2)){
-            System.out.println("Part can only be 1 or 2");
-            return;
-        }
-        if (args.length == 2){
-            FILE_NAME = args[1];
-        }
-        try {
-            sc = new Scanner(new File(FILE_NAME));
-        }catch (Exception e){
-            System.out.println("File not found");
-            return;
-        }
-        // Take in the program input
-        String line = sc.nextLine();
+        String input = Library.getString(args);
         // Create the array of 50 computers
         IntCode[] computers = new IntCode[50];
         // Each computer's queue of packets
@@ -46,11 +14,15 @@ public class Main {
 
         // Initialize each computer
         for (int i=0; i<50; ++i){
-            computers[i] = new IntCode(line);
+            computers[i] = new IntCode(input);
             // Give it its network address
             computers[i].addInput(i);
             packets.add(new ArrayList<>());
         }
+
+        // The answer to the problem
+        long part1 = 0;
+        long part2 = 0;
 
         // The last Y value delivered by the NAT
         long lastDelivered = -1;
@@ -83,16 +55,15 @@ public class Main {
                     // The network isn't idle
                     idle = false;
                     // Get the address and X and Y values
-                    int address = (int)(long)(output.get(j));
+                    int address = output.get(j).intValue();
                     long x = output.get(j+1);
                     long y = output.get(j+2);
                     // NAT address
                     if (address == 255){
                         // Part 1 finds the first Y value sent to the NAT
-                        if (PART == 1){
-                            // Print the answer
-                            System.out.println(output.get(j+2));
-                            return;
+                        if (part1 == 0){
+                            // Save the answer
+                            part1 = output.get(j+2);
                         }
 
                         // Part 2 finds the first Y value sent from the NAT twice in a row
@@ -110,14 +81,17 @@ public class Main {
             if (idle){
                 // If the NAT delivers the same value as last time
                 if (lastDelivered == nat[1]){
-                    // Print the answer
-                    System.out.println(nat[1]);
-                    return;
+                    // Save the answer
+                    part2 = nat[1];
+                    break;
                 }
                 // Update last delivered and deliver the packet to computer 0
                 lastDelivered = nat[1];
                 packets.get(0).add(nat);
             }
         }
+
+        // Print the answer
+        Library.print(part1,part2,name);
     }
 }

@@ -30,6 +30,19 @@ public class ArrayState implements Comparable<ArrayState> {
     public int[] getArray(){
         return array.clone();
     }
+
+    /**
+     * Gets a new state of a subarray starting at an index
+     * @param index the index to start the new array at
+     * @return      the subarray
+     */
+    public ArrayState subState(int index){
+        int[] subArray = new int[Math.max(0,array.length-index)];
+        for (int i=0; i<subArray.length; ++i){
+            subArray[i] = array[i+index];
+        }
+        return new ArrayState(subArray);
+    }
     
     /**
      * Compares two arrays
@@ -38,6 +51,7 @@ public class ArrayState implements Comparable<ArrayState> {
      * @return  0 if the arrays are identical;
      *          -1 if this array is less than other;
      *          1 if this array is greater than other
+     * @see java.lang.Comparable#compareTo(java.lang.Object)
      */
     @Override
     public int compareTo(ArrayState other){

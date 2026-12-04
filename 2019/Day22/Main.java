@@ -1,42 +1,16 @@
-/*
-Henry Anderson
-Advent of Code 2019 Day 22 https://adventofcode.com/2019/day/22
-Input: https://adventofcode.com/2019/day/22/input
-1st command line argument is which part of the daily puzzle to solve
-2nd command line argument is the file name of the input, defaulted to
-    "input.txt"
-*/
-import java.util.*;
-import java.io.*;
 import java.math.BigInteger;
+
+import com.aoc.mylibrary.Library;
+
 public class Main {
-    // The desired problem to solve
-    static int PART;
-    static Scanner sc;
-    // The file containing the puzzle input
-    static String FILE_NAME = "input.txt";
+    final private static String name = "Day 22: Slam Shuffle";
     public static void main(String args[]) {
-        if (args.length < 1 || args.length > 2){
-            System.out.println("Wrong number of arguments");
-            return;
-        }
-        // Take in the part and file name
-        try {
-            PART = Integer.parseInt(args[0]);
-        } catch (Exception e){}
-        if (!(PART == 1 || PART == 2)){
-            System.out.println("Part can only be 1 or 2");
-            return;
-        }
-        if (args.length == 2){
-            FILE_NAME = args[1];
-        }
-        try {
-            sc = new Scanner(new File(FILE_NAME));
-        }catch (Exception e){
-            System.out.println("File not found");
-            return;
-        }
+        String[][] shuffle = Library.getStringMatrix(args);
+
+        // The answer to the problem
+        long part1 = 0;
+        long part2 = 0;
+
         // The first card in the deck
         long offset = 0;
         // The difference between each card and the next (positive with modulo)
@@ -45,55 +19,74 @@ public class Main {
         // The number of cards in the deck
         long deckSize = 10007;
 
-        if (PART == 2){
-            deckSize = 119315717514047L;
-        }
-
+        // Part 1 finds the position of card 2019
         // Continue through each suffle instruction
-        while (sc.hasNext()){
-            String line = sc.nextLine();
-            if (line.equals("deal into new stack")){
+        for (String[] line : shuffle){
+            if (line[1].equals("into")){
                 // Reverse the deck after the first card
                 increment = deckSize - increment;
                 // Move the top card to the bottom
                 offset = (offset + increment) % deckSize;
-            }else if (line.charAt(0) == 'c'){
+            }else if (line[0].charAt(0) == 'c'){
                 // Get the card at position c
-                offset = (Integer.parseInt(line.split(" ")[1]) * increment + offset) % deckSize;
+                offset = (Integer.parseInt(line[1]) * increment + offset) % deckSize;
                 // Make sure the offset is positive
                 if (offset < 0){
                     offset += deckSize;
                 }
             }else{
-                int num = Integer.parseInt(line.split(" ")[3]);
+                int num = Integer.parseInt(line[3]);
                 // Multiply the two increments together
                 increment = (new BigInteger(""+increment).multiply(new BigInteger(""+modInverse(num,deckSize))).mod(new BigInteger(""+deckSize))).longValue();
             }
         }
 
-        // Part 1 finds the position of card 2019
-        if (PART == 1){
-            // Loop through each position
-            for (int i=0; i<deckSize; ++i){
-                // If the card there is 2019
-                if ((offset + increment * i) % deckSize == 2019){
-                    // Print the answer
-                    System.out.println(i);
-                    return;
-                }
+        // Loop through each position
+        for (int i=0; i<deckSize; ++i){
+            // If the card there is 2019
+            if ((offset + increment * i) % deckSize == 2019){
+                // Print the answer
+                part1 = i;
+                break;
             }
         }
 
         // Part 2 finds the card at position 2020
-        if (PART == 2){
-            // Shuffle many times
-            long shuffles = 101741582076661L;
-            // Calculate the new offset and increment
-            offset = geometricSum(offset,increment,shuffles,deckSize);
-            increment = modExponent(increment,shuffles,deckSize);
-            // Print the answer
-            System.out.println((offset + increment * 2020) % deckSize);
+        offset = 0;
+        increment = 1;
+        deckSize = 119315717514047L;
+        // Shuffle many times
+        long shuffles = 101741582076661L;
+
+        // Continue through each suffle instruction
+        for (String[] line : shuffle){
+            if (line[1].equals("into")){
+                // Reverse the deck after the first card
+                increment = deckSize - increment;
+                // Move the top card to the bottom
+                offset = (offset + increment) % deckSize;
+            }else if (line[0].charAt(0) == 'c'){
+                // Get the card at position c
+                offset = (Integer.parseInt(line[1]) * increment + offset) % deckSize;
+                // Make sure the offset is positive
+                if (offset < 0){
+                    offset += deckSize;
+                }
+            }else{
+                int num = Integer.parseInt(line[3]);
+                // Multiply the two increments together
+                increment = (new BigInteger(""+increment).multiply(new BigInteger(""+modInverse(num,deckSize))).mod(new BigInteger(""+deckSize))).longValue();
+            }
         }
+
+        // Calculate the new offset and increment
+        offset = geometricSum(offset,increment,shuffles,deckSize);
+        increment = modExponent(increment,shuffles,deckSize);
+        // Print the answer
+        part2 = (offset + increment * 2020) % deckSize;
+
+        // Print the answer
+        Library.print(part1,part2,name);
     }
 
     // A quick method to return the modular inverse assuming a and b are coprime

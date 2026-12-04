@@ -2,6 +2,7 @@ package com.aoc.mylibrary;
 
 import java.util.HashSet;
 import java.util.ArrayList;
+import java.util.Collections;
 
 /**
  * A class that simulates the Game of Life
@@ -12,7 +13,7 @@ public class GameOfLife {
      */
     private HashSet<ArrayState> alive;
     /**
-     * The bounds of alive cells
+     * The bounds of the game for each dimension
      */
     private ArrayList<int[]> bounds = new ArrayList<>();
     /**
@@ -28,39 +29,44 @@ public class GameOfLife {
      * Whether the game of life can expand beyond the initial bounds
      */
     private boolean expand = true;
+    /**
+     * Whether cells should count diagonal cells when counting neighbors
+     */
+    private boolean diagonal = true;
 
     /**
      * A constructor copying the state of another <code>GameOfLife</code> object
      * 
      * @param other the object to copy
      */
-    public GameOfLife(GameOfLife other){
+    public GameOfLife(GameOfLife other) {
         alive = other.getAlive();
         bounds = other.getBounds();
         create = other.getCreate();
         persist = other.getPersist();
         expand = other.getExpand();
+        diagonal = other.getDiagonal();
     }
 
     /**
-     * A constructor containing only the dimensions of the game
+     * A constructor containing only the number of dimensions of the game
      * 
      * @param dims the dimensions of the game
      */
-    public GameOfLife(int dims){
+    public GameOfLife(int dims) {
         alive = new HashSet<>();
-        for (int i=0; i<dims; ++i){
-            bounds.add(new int[] {Integer.MAX_VALUE,Integer.MIN_VALUE});
+        for (int i = 0; i < dims; ++i) {
+            bounds.add(new int[] { Integer.MAX_VALUE, Integer.MIN_VALUE });
         }
     }
 
     /**
      * A constructor with initial living cells
      * 
-     * @param a the set of living cells
+     * @param a    the set of living cells
      * @param dims the dimensions of the game
      */
-    public GameOfLife(HashSet<ArrayState> a, int dims){
+    public GameOfLife(HashSet<ArrayState> a, int dims) {
         this(dims);
         alive = a;
     }
@@ -70,7 +76,7 @@ public class GameOfLife {
      * 
      * @return the set of living cells
      */
-    public HashSet<ArrayState> getAlive(){
+    public HashSet<ArrayState> getAlive() {
         return alive;
     }
 
@@ -79,7 +85,7 @@ public class GameOfLife {
      * 
      * @return the list of bounds
      */
-    public ArrayList<int[]> getBounds(){
+    public ArrayList<int[]> getBounds() {
         return bounds;
     }
 
@@ -88,7 +94,7 @@ public class GameOfLife {
      * 
      * @return the neighbor counts for creating
      */
-    public HashSet<Integer> getCreate(){
+    public HashSet<Integer> getCreate() {
         return create;
     }
 
@@ -97,7 +103,7 @@ public class GameOfLife {
      * 
      * @return the neighbor counts for persisting
      */
-    public HashSet<Integer> getPersist(){
+    public HashSet<Integer> getPersist() {
         return persist;
     }
 
@@ -106,8 +112,17 @@ public class GameOfLife {
      * 
      * @return whether the game can expand
      */
-    public boolean getExpand(){
+    public boolean getExpand() {
         return expand;
+    }
+
+    /**
+     * Gets whether cells should count diagonal cells as neighbors
+     * 
+     * @return whether cells should count diagonal cells as neighbors
+     */
+    public boolean getDiagonal() {
+        return diagonal;
     }
 
     /**
@@ -115,7 +130,7 @@ public class GameOfLife {
      * 
      * @return the count of how many cells are alive
      */
-    public int size(){
+    public int size() {
         return alive.size();
     }
 
@@ -124,8 +139,17 @@ public class GameOfLife {
      * 
      * @param e whether the game can expand
      */
-    public void setExpand(boolean e){
+    public void setExpand(boolean e) {
         expand = e;
+    }
+
+    /**
+     * Sets whether cells should count diagonal cells as neighbors
+     * 
+     * @param d whether cells should count diagonal cells as neighbors
+     */
+    public void setDiagonal(boolean d) {
+        diagonal = d;
     }
 
     /**
@@ -133,12 +157,12 @@ public class GameOfLife {
      * 
      * @param a the cell to make alive
      */
-    public void add(ArrayState a){
+    public void add(ArrayState a) {
         alive.add(a);
         int[] array = a.getArray();
-        for (int i=0; i<array.length; ++i){
-            bounds.get(i)[0] = Math.min(bounds.get(i)[0],array[i]);
-            bounds.get(i)[1] = Math.max(bounds.get(i)[1],array[i]);
+        for (int i = 0; i < array.length; ++i) {
+            bounds.get(i)[0] = Math.min(bounds.get(i)[0], array[i]);
+            bounds.get(i)[1] = Math.max(bounds.get(i)[1], array[i]);
         }
     }
 
@@ -147,8 +171,26 @@ public class GameOfLife {
      * 
      * @param a the array to convert into a cell
      */
-    public void add(int[] a){
+    public void add(int[] a) {
         add(new ArrayState(a));
+    }
+
+    /**
+     * Adds living cells based on a grid
+     * 
+     * @param grid
+     */
+    public void importGrid(char[][] grid) {
+        for (int i = 0; i < grid.length; ++i) {
+            for (int j = 0; j < grid[i].length; ++j) {
+                if (grid[i][j] == '#') {
+                    int[] array = new int[bounds.size()];
+                    array[0] = j;
+                    array[1] = i;
+                    add(array);
+                }
+            }
+        }
     }
 
     /**
@@ -156,7 +198,7 @@ public class GameOfLife {
      * 
      * @param n the neighbor count for creating
      */
-    public void addCreate(int n){
+    public void addCreate(int n) {
         create.add(n);
     }
 
@@ -165,72 +207,98 @@ public class GameOfLife {
      * 
      * @param n the neighbor count for persisting
      */
-    public void addPersist(int n){
+    public void addPersist(int n) {
         persist.add(n);
     }
 
     /**
      * Moves the game of life forward one step
      */
-    public void step(){
+    public void step() {
         HashSet<ArrayState> newState = new HashSet<>();
         ArrayList<int[]> newBounds = new ArrayList<>();
         int[] currPoint = new int[bounds.size()];
-        for (int i=0; i<bounds.size(); ++i){
-            newBounds.add(new int[] {Integer.MAX_VALUE,Integer.MIN_VALUE});
+        for (int i = 0; i < bounds.size(); ++i) {
+            newBounds.add(new int[] { Integer.MAX_VALUE, Integer.MIN_VALUE });
             currPoint[i] = bounds.get(i)[0];
-            if (expand){
+            if (expand) {
                 --currPoint[i];
             }
         }
 
-        while (true){
+        while (true) {
             int neighbors = 0;
-            int max = (int)Math.pow(3,currPoint.length);
-            for (int i=0; i<max; ++i){
-                if (i == max / 2){
+            int max = (int) Math.pow(3, currPoint.length);
+            for (int i = 0; i < max; ++i) {
+                if (i == max / 2) {
+                    continue;
+                }
+                if (!diagonal && 1162261467 % Math.abs(max / 2 - i) != 0){
                     continue;
                 }
                 int[] newPoint = currPoint.clone();
                 int num = i;
-                for (int j=0; j<newPoint.length; ++j){
+                for (int j = 0; j < newPoint.length; ++j) {
                     newPoint[j] += num % 3 - 1;
                     num /= 3;
                 }
 
-                if (alive.contains(new ArrayState(newPoint))){
+                if (alive.contains(new ArrayState(newPoint))) {
                     ++neighbors;
                 }
             }
 
             ArrayState thisState = new ArrayState(currPoint.clone());
             boolean current = alive.contains(thisState);
-            if (current && persist.contains(neighbors) || !current && create.contains(neighbors)){
+            if (current && persist.contains(neighbors) || !current && create.contains(neighbors)) {
                 newState.add(thisState);
-                for (int i=0; i<currPoint.length; ++i){
-                    newBounds.get(i)[0] = Math.min(newBounds.get(i)[0],currPoint[i]);
-                    newBounds.get(i)[1] = Math.max(newBounds.get(i)[1],currPoint[i]);
+                for (int i = 0; i < currPoint.length; ++i) {
+                    newBounds.get(i)[0] = Math.min(newBounds.get(i)[0], currPoint[i]);
+                    newBounds.get(i)[1] = Math.max(newBounds.get(i)[1], currPoint[i]);
                 }
             }
 
             int index = 0;
-            while (index < currPoint.length && (expand ? (currPoint[index] > bounds.get(index)[1]) : (currPoint[index] == bounds.get(index)[1]))){
+            while (index < currPoint.length && (expand ? (currPoint[index] > bounds.get(index)[1])
+                    : (currPoint[index] == bounds.get(index)[1]))) {
                 currPoint[index] = bounds.get(index)[0];
-                if (expand){
+                if (expand) {
                     --currPoint[index];
                 }
                 ++index;
             }
 
-            if (index == currPoint.length){
+            if (index == currPoint.length) {
                 break;
             }
-
 
             ++currPoint[index];
         }
 
         alive = newState;
-        bounds = newBounds;
+        if (expand){
+            bounds = newBounds;
+        }
+    }
+
+    @Override
+    public String toString(){
+        ArrayList<ArrayState> list = new ArrayList<>(alive);
+        Collections.sort(list);
+        return list.toString();
+    }
+
+    public void print(){
+        for (int i=bounds.getFirst()[0]; i<=bounds.getFirst()[1]; ++i){
+            for (int j=bounds.getLast()[0]; j<=bounds.getLast()[1]; ++j){
+                if (alive.contains(new ArrayState(new int[] {j,i}))){
+                    System.out.print('#');
+                }else{
+                    System.out.print('.');
+                }
+            }
+            System.out.println();
+        }
+        System.out.println();
     }
 }

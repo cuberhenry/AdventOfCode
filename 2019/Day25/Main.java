@@ -1,53 +1,26 @@
-/*
-Henry Anderson
-Advent of Code 2019 Day 25 https://adventofcode.com/2019/day/25
-Input: https://adventofcode.com/2019/day/25/input
-1st command line argument is which part of the daily puzzle to solve
-2nd command line argument is the file name of the input, defaulted to
-    "input.txt"
-*/
-import java.util.*;
-import java.io.*;
-import com.aoc.mylibrary.IntCode;
-public class Main {
-    // The desired problem to solve
-    static int PART;
-    static Scanner sc;
-    // The file containing the puzzle input
-    static String FILE_NAME = "input.txt";
-    public static void main(String args[]) {
-        if (args.length < 1 || args.length > 2){
-            System.out.println("Wrong number of arguments");
-            return;
-        }
-        // Take in the part and file name
-        try {
-            PART = Integer.parseInt(args[0]);
-        } catch (Exception e){}
-        if (!(PART == 1 || PART == 2)){
-            System.out.println("Part can only be 1 or 2");
-            return;
-        }
-        if (args.length == 2){
-            FILE_NAME = args[1];
-        }
-        try {
-            sc = new Scanner(new File(FILE_NAME));
-        }catch (Exception e){
-            System.out.println("File not found");
-            return;
-        }
-        // Part 2 doesn't require code
-        if (PART == 2){
-            System.out.println("Align the Warp Drive");
-            return;
-        }
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Scanner;
+import java.util.Stack;
 
+import com.aoc.mylibrary.IntCode;
+import com.aoc.mylibrary.Library;
+import com.aoc.mylibrary.SubsetList;
+
+public class Main {
+    final private static String name = "Day 25: Cryostasis";
+    public static void main(String args[]) {
         // Create the program
-        IntCode program = new IntCode(sc.nextLine());
+        IntCode program = Library.getIntCode(args);
+
+        // The answer to the problem
+        String part1 = "";
+        // Part 2 doesn't require code
+        String part2 = "Trigger the Underflow";
 
         // The list of items not to pick up
-        ArrayList<String> forbiddenItems = new ArrayList<>();
+        HashSet<String> forbiddenItems = new HashSet<>();
         forbiddenItems.add("escape pod");
         forbiddenItems.add("giant electromagnet");
         forbiddenItems.add("infinite loop");
@@ -61,12 +34,12 @@ public class Main {
         // All of the moves from start that it takes to get to the current position
         Stack<String> moves = new Stack<>();
         // A list of states of moves
-        ArrayList<String> explored = new ArrayList<>();
+        HashSet<String> explored = new HashSet<>();
         // The starting position has been explored
         explored.add("[]");
 
         // All of the items held by the robot
-        ArrayList<String> heldItems = new ArrayList<>();
+        SubsetList<String> heldItems = new SubsetList<>();
 
         // Continue until all rooms have been searched
         while (true){
@@ -125,7 +98,7 @@ public class Main {
             boolean exploring = true;
             // A string representing the current moves
             String movesSoFar = moves.toString();
-            // Choose the mvoe
+            // Choose the move
             if (roomName.equals("Security Checkpoint")){
                 // Save the door to the pressure sensor
                 nextDoor = doors.get(1 - doors.indexOf(switch(moves.peek()){
@@ -179,12 +152,10 @@ public class Main {
         }
 
         // Loop through each combination of items
-        for (int i=0; i<Math.pow(2,heldItems.size()); ++i){
+        for (List<String> subset : heldItems){
             // Drop all items that aren't in this combination
-            for (int j=0; j<heldItems.size(); ++j){
-                if (i / (int)Math.pow(2,j) % 2 == 1){
-                    program.addInput("drop " + heldItems.get(j));
-                }
+            for (String item : subset){
+                program.addInput("drop " + item);
             }
             // Move to the sensor
             program.addInput(nextDoor);
@@ -207,16 +178,17 @@ public class Main {
                 stringSc.close();
 
                 // Print the answer
-                System.out.println(line.split(" ")[11]);
+                part1 = line.split(" ")[11];
                 break;
             }
 
             // Pick up all dropped items
-            for (int j=0; j<heldItems.size(); ++j){
-                if (i / (int)Math.pow(2,j) % 2 == 1){
-                    program.addInput("take " + heldItems.get(j));
-                }
+            for (String item : subset){
+                program.addInput("take " + item);
             }
         }
+
+        // Print the answer
+        Library.print(part1,part2,name);
     }
 }

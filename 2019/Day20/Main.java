@@ -1,85 +1,49 @@
-/*
-Henry Anderson
-Advent of Code 2019 Day 20 https://adventofcode.com/2019/day/20
-Input: https://adventofcode.com/2019/day/20/input
-1st command line argument is which part of the daily puzzle to solve
-2nd command line argument is the file name of the input, defaulted to
-    "input.txt"
-*/
-import java.util.*;
-import java.io.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+
+import com.aoc.mylibrary.Library;
+
 public class Main {
-    // The desired problem to solve
-    static int PART;
-    static Scanner sc;
-    // The file containing the puzzle input
-    static String FILE_NAME = "input.txt";
+    final private static String name = "Day 20: Donut Maze";
     public static void main(String args[]) {
-        if (args.length < 1 || args.length > 2){
-            System.out.println("Wrong number of arguments");
-            return;
-        }
-        // Take in the part and file name
-        try {
-            PART = Integer.parseInt(args[0]);
-        } catch (Exception e){}
-        if (!(PART == 1 || PART == 2)){
-            System.out.println("Part can only be 1 or 2");
-            return;
-        }
-        if (args.length == 2){
-            FILE_NAME = args[1];
-        }
-        try {
-            sc = new Scanner(new File(FILE_NAME));
-        }catch (Exception e){
-            System.out.println("File not found");
-            return;
-        }
-        // Take in the whole map
-        ArrayList<String> map = new ArrayList<>();
-        while (sc.hasNext()){
-            map.add(sc.nextLine());
-        }
+        char[][] map = Library.getCharMatrix(args);
 
         // The source and destination for each portal
         HashMap<String,String> portals = new HashMap<>();
-        // History to not repeat
-        HashSet<String> visited = new HashSet<>();
-        // The queue of locations to visit
-        ArrayList<String> queue = new ArrayList<>();
         // Start and destination coordinates
         int startX = 0;
         int startY = 0;
         int destX = 0;
         int destY = 0;
+        String initial = "";
 
         // Loop through the whole map looking for portals
-        for (int i=0; i<map.size()-1; ++i){
-            for (int j=0; j<map.get(0).length()-1; ++j){
+        for (int i=0; i<map.length-1; ++i){
+            for (int j=0; j<map[0].length-1; ++j){
                 // If it's alphabetic
-                if (Character.isAlphabetic(map.get(i).charAt(j))){
+                if (Character.isAlphabetic(map[i][j])){
                     String name;
                     int x;
                     int y;
                     // Top-down name
-                    if (Character.isAlphabetic(map.get(i+1).charAt(j))){
+                    if (Character.isAlphabetic(map[i+1][j])){
                         // Make the name
-                        name = "" + map.get(i).charAt(j) + map.get(i+1).charAt(j);
+                        name = "" + map[i][j] + map[i+1][j];
                         x = j;
                         // Find the entrance to the portal
-                        if (i > 0 && map.get(i-1).charAt(j) == '.'){
+                        if (i > 0 && map[i-1][j] == '.'){
                             y = i-1;
                         }else{
                             y = i+2;
                         }
                     // Left-right name
-                    }else if (Character.isAlphabetic(map.get(i).charAt(j+1))){
+                    }else if (Character.isAlphabetic(map[i][j+1])){
                         // Make the name
-                        name = map.get(i).substring(j,j+2);
+                        name = "" + map[i][j] + map[i][j+1];
                         y = i;
                         // Find the entrance to the portal
-                        if (j > 0 && map.get(i).charAt(j-1) == '.'){
+                        if (j > 0 && map[i][j-1] == '.'){
                             x = j-1;
                         }else{
                             x = j+2;
@@ -90,8 +54,7 @@ public class Main {
                     }
                     // Entrance
                     if (name.equals("AA")){
-                        visited.add(x + " " + y + " 0");
-                        queue.add(x + " " + y + " 0");
+                        initial = x + " " + y + " 0";
                         startX = x;
                         startY = y;
                     // Exit
@@ -114,26 +77,26 @@ public class Main {
 
         // Fill in dead ends
         // Loop through each inner square
-        for (int i=3; i<map.size()-3; ++i){
-            for (int j=3; j<map.get(i).length()-3; ++j){
+        for (int i=3; i<map.length-3; ++i){
+            for (int j=3; j<map[i].length-3; ++j){
                 // If it's open and has three walls, it's a dead end
-                if (map.get(i).charAt(j) == '.'){
+                if (map[i][j] == '.'){
                     int count = 0;
-                    if (map.get(i-1).charAt(j) == '#'){
+                    if (map[i-1][j] == '#'){
                         ++count;
                     }
-                    if (map.get(i+1).charAt(j) == '#'){
+                    if (map[i+1][j] == '#'){
                         ++count;
                     }
-                    if (map.get(i).charAt(j-1) == '#'){
+                    if (map[i][j-1] == '#'){
                         ++count;
                     }
-                    if (map.get(i).charAt(j+1) == '#'){
+                    if (map[i][j+1] == '#'){
                         ++count;
                     }
                     if (count >= 3){
                         // Fill it in
-                        map.set(i,map.get(i).substring(0,j) + '#' + map.get(i).substring(j+1));
+                        map[i][j] = '#';
                         // Back up to check for new dead ends
                         --i;
                         --j;
@@ -141,6 +104,21 @@ public class Main {
                 }
             }
         }
+
+        int part1 = bfs(map,portals,initial,startX,startY,destX,destY,1);
+        int part2 = bfs(map,portals,initial,startX,startY,destX,destY,2);
+
+        // Print the answer
+        Library.print(part1,part2,name);
+    }
+
+    private static int bfs(char[][] map, HashMap<String,String> portals, String initial, int startX, int startY, int destX, int destY, int part){
+        // The queue of locations to visit
+        ArrayList<String> queue = new ArrayList<>();
+        queue.add(initial);
+        // History to not repeat
+        HashSet<String> visited = new HashSet<>();
+        visited.add(initial);
 
         // The number of steps
         int steps = 0;
@@ -178,8 +156,8 @@ public class Main {
 
                                 // Part 1 stays in a single plane
                                 // Part 2 changes depths through portals
-                                if (PART == 2){
-                                    if (x == 2 || y == 2 || x == map.get(0).length()-3 || y == map.size()-3){
+                                if (part == 2){
+                                    if (x == 2 || y == 2 || x == map[0].length-3 || y == map.length-3){
                                         --newDepth;
                                         if (newDepth < 0){
                                             continue;
@@ -195,19 +173,18 @@ public class Main {
                     }
 
                     // Can't access the start or end unless depth is 0
-                    if (PART == 2){
+                    if (part == 2){
                         if (newX == startX && newY == startY || newX == destX && newY == destY && depth != 0){
                             continue;
                         }
                     }
 
                     // Skip visited locations
-                    if (!visited.contains(newX + " " + newY + " " + newDepth) && map.get(newY).charAt(newX) == '.'){
+                    if (!visited.contains(newX + " " + newY + " " + newDepth) && map[newY][newX] == '.'){
                         // Destination has been found
                         if (destX == newX && destY == newY){
-                            // Print the answer
-                            System.out.println(steps);
-                            return;
+                            // Return the answer
+                            return steps;
                         }
 
                         // Add the new location

@@ -30,8 +30,16 @@ public class Library {
     }
 
     public static String getString(String[] args){
+        return getString(args,true);
+    }
+
+    public static String getString(String[] args, boolean trim){
         try {
-            return Files.readString(Paths.get(args.length == 0 ? "input.txt" : args[0])).trim();
+            String string = Files.readString(Paths.get(args.length == 0 ? "input.txt" : args[0]));
+            if (trim){
+                return string.trim();
+            }
+            return string;
         }catch (Exception e){
             System.out.println("File not found");
             System.exit(1);
@@ -45,6 +53,10 @@ public class Library {
 
     public static String[] getStringArray(String[] args){
         return getStringArray(args,"\n");
+    }
+
+    public static String[][] getStringMatrix(String[] args){
+        return getStringMatrix(args," ");
     }
 
     public static String[][] getStringMatrix(String[] args, String delim){
@@ -104,7 +116,7 @@ public class Library {
     }
 
     public static char[][] getCharMatrix(String[] args){
-        return getCharMatrix(getString(args));
+        return getCharMatrix(getString(args,false));
     }
 
     public static char[][][] getCharTensor(String[] args, String delim){

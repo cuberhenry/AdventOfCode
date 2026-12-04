@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.Arrays;
 
 import com.aoc.mylibrary.IntCode;
 import com.aoc.mylibrary.Library;
@@ -27,6 +28,10 @@ public class Main {
             if ("^>v<".contains(""+c)){
                 index = scan.length();
                 dir = "^>v<".indexOf(c);
+            }else if (c == '\n'){
+                if (scan.lastIndexOf("\n") == scan.length()-1){
+                    break;
+                }
             }
             scan.append(c);
         }
