@@ -1,17 +1,65 @@
-import com.aoc.mylibrary.*;
-import java.util.*;
-import java.awt.*;
+import com.aoc.mylibrary.Library;
 
 public class Main {
-    final private static String name = "Day 8: ";
+    final private static String name = "Day 8: Word Pass";
     public static void main(String[] args){
-        String[] input = Library.getStringArray(args);
+        // Take in the input
+        String[][] input = Library.getStringMatrix(args);
 
-        // The answer to the problem
-        long part1 = 0;
-        long part2 = 0;
+        // The pass password word
+        String part1 = "";
+        String part2 = "";
 
-        
+        // The initial letters
+        String seed = input[0][1];
+        // The index the password starts at (0-index)
+        long start = Integer.parseInt(input[1][2]) - 1;
+        // The length of the password
+        int length = Integer.parseInt(input[2][2]);
+
+        // Part 1 finds the password starting at start
+        // Loop through each letter in the password
+        for (int i=0; i<length; ++i){
+            // Get the initial index of that letter
+            long index = start + i;
+            // Continue until the seeded letter is identified
+            while (index >= seed.length()){
+                // Subtract to identify the nth letter added
+                index -= seed.length();
+                // Identify which step added this letter using reverse Gauss's formula
+                long step = (long)(Math.sqrt(1 + 8 * index) - 1) / 2 + 1;
+                // Get the position within that step
+                long position = index - step * (step-1) / 2;
+                // Identify the index of the letter that was copied here
+                index = (step-1)*2 - position;
+            }
+
+            // Add the original letter from the seed
+            part1 += seed.charAt((int)index);
+        }
+
+        // Part 2 finds the password starting 100000000000000 beyond start
+        start += 100000000000000L;
+
+        // Loop through each letter in the password
+        for (int i=0; i<length; ++i){
+            // Get the initial index of that letter
+            long index = start + i;
+            // Continue until the seeded letter is identified
+            while (index >= seed.length()){
+                // Subtract to identify the nth letter added
+                index -= seed.length();
+                // Identify which step added this letter using reverse Gauss's formula
+                long step = (long)(Math.sqrt(1 + 8 * index) - 1) / 2 + 1;
+                // Get the position within that step
+                long position = index - step * (step-1) / 2;
+                // Identify the index of the letter that was copied here
+                index = (step-1)*2 - position;
+            }
+            
+            // Add the original letter from the seed
+            part2 += seed.charAt((int)index);
+        }
 
         // Print the answer
         Library.print(part1,part2,name);
