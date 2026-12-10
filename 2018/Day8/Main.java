@@ -8,7 +8,6 @@ public class Main {
 
         // Parse the input
         int[] part = parse(input,0);
-        System.out.println(part[1] + " " + part[2]);
 
         // Print the answer
         Library.print(part[1],part[2],name);

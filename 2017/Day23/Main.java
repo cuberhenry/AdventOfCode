@@ -4,7 +4,7 @@ public class Main {
     final private static String name = "Day 23: Coprocessor Conflagration";
     public static void main(String[] args){
         // Get the assembly instructions
-        String[][] assembly = Library.getAssembly(args);
+        String[][] assembly = Library.getStringMatrix(args);
         // The array of registers
         long[] registers = new long[8];
 

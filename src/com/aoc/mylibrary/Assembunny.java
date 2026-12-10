@@ -7,8 +7,8 @@ public class Assembunny {
     int index = 0;
 
     public Assembunny(String[] args){
-        instructions = Library.getAssembly(args);
-        origInstructions = Library.getAssembly(args);
+        instructions = Library.getStringMatrix(args);
+        origInstructions = Library.getStringMatrix(args);
     }
 
     public void reset(){

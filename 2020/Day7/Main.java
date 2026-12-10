@@ -1,134 +1,96 @@
-/*
-Henry Anderson
-Advent of Code 2020 Day 7 https://adventofcode.com/2020/day/7
-Input: https://adventofcode.com/2020/day/7/input
-1st command line argument is which part of the daily puzzle to solve
-2nd command line argument is the file name of the input, defaulted to
-    "input.txt"
-*/
-import java.util.*;
-import java.io.*;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedList;
+
+import com.aoc.mylibrary.Library;
+
 public class Main {
-    // The desired problem to solve
-    static int PART;
-    static Scanner sc;
-    // The file containing the puzzle input
-    static String FILE_NAME = "input.txt";
-    public static void main(String args[]) {
-        if (args.length < 1 || args.length > 2){
-            System.out.println("Wrong number of arguments");
-            return;
-        }
-        // Take in the part and file name
-        try {
-            PART = Integer.parseInt(args[0]);
-        } catch (Exception e){}
-        if (!(PART == 1 || PART == 2)){
-            System.out.println("Part can only be 1 or 2");
-            return;
-        }
-        if (args.length == 2){
-            FILE_NAME = args[1];
-        }
-        try {
-            sc = new Scanner(new File(FILE_NAME));
-        }catch (Exception e){
-            System.out.println("File not found");
-            return;
-        }
-        // Each color bag
-        ArrayList<String> outers = new ArrayList<>();
-        // The bags within each color bag
-        ArrayList<ArrayList<String>> inners = new ArrayList<>();
+    final private static String name = "Day 7: Handy Haversacks";
+
+    public static void main(String[] args) {
+        // Take in the input
+        String[] input = Library.getStringArray(args);
+        // The color bags within each color bag
+        HashMap<String, HashSet<String>> inside = new HashMap<>();
+        // The color bags that contain each color bag
+        HashMap<String, HashSet<String>> outside = new HashMap<>();
 
         // Take in every rule
-        while (sc.hasNext()){
+        for (String line : input) {
             // Split the rule
-            String[] line = sc.nextLine().split(" ");
-            // Add the bag color to the list
-            outers.add(line[0] + " " + line[1]);
-            ArrayList<String> inner = new ArrayList<>();
-            inners.add(inner);
+            String[] split = line.substring(0, line.lastIndexOf(" bag"))
+                    .split(" bags contain | bags?, ");
+            inside.put(split[0], new HashSet<>());
+            if (!outside.containsKey(split[0])) {
+                outside.put(split[0], new HashSet<>());
+            }
             // Skip bags that don't have any inner bags
-            if (line[4].equals("no")){
+            if (split[1].equals("no other")) {
                 continue;
             }
             // Add each of the inner bag colors
-            for (int i=4; i<line.length; i+= 4){
-                inner.add(line[i] + " " + line[i+1] + " " + line[i+2]);
+            for (int i = 1; i < split.length; ++i) {
+                inside.get(split[0]).add(split[i]);
+                String color = split[i].substring(split[i].indexOf(' ') + 1);
+                if (!outside.containsKey(color)) {
+                    outside.put(color, new HashSet<>());
+                }
+                outside.get(color).add(split[0]);
             }
         }
 
         // Part 1 finds the number of bags that can contain a shiny gold bag
-        if (PART == 1){
-            // The colors that can contain a shiny gold bag
-            ArrayList<String> colors = new ArrayList<>();
-            // Whether a new color has been added
-            boolean repeat = true;
+        // The colors that can contain a shiny gold bag
+        HashSet<String> containGold = new HashSet<>(outside.get("shiny gold"));
+        // The colors to be checked
+        LinkedList<String> queue = new LinkedList<>(containGold);
 
-            // Keep going until all have been found
-            while (repeat){
-                repeat = false;
-                // Loop through every color
-                for (int i=0; i<outers.size(); ++i){
-                    // Skip colors that have already been added
-                    if (colors.contains(outers.get(i))){
-                        continue;
-                    }
-                    // Loop through every inner color
-                    for (String inner : inners.get(i)){
-                        inner = inner.substring(inner.indexOf(' ')+1);
-                        // If the color contains shiny gold or another color in the list
-                        if (inner.equals("shiny gold") || colors.contains(inner)){
-                            // Add it
-                            colors.add(outers.get(i));
-                            repeat = true;
-                            break;
-                        }
-                    }
-                }
+        // Keep going until all have been found
+        while (!queue.isEmpty()) {
+            HashSet<String> copy = outside.get(queue.pop());
+            if (copy == null) {
+                continue;
             }
-
-            // Print the answer
-            System.out.println(colors.size());
+            copy.removeAll(containGold);
+            containGold.addAll(copy);
+            queue.addAll(copy);
         }
+
+        int part1 = containGold.size();
 
         // Part 2 finds the number of bags that one shiny gold bag contains
-        if (PART == 2){
-            // The number of bags
-            int count = 0;
-            // The inner bags that haven't been opened
-            ArrayList<String> colors = new ArrayList<>();
-            colors.add("shiny gold");
-            // The number of that color bag
-            ArrayList<Integer> counts = new ArrayList<>();
-            counts.add(1);
+        // The number of bags
+        int part2 = 0;
+        // The number of bags each color bag contains
+        HashMap<String, Integer> containing = new HashMap<>();
+        // The bags whose contents have not yet been quantified
+        HashSet<String> remaining = new HashSet<>(inside.keySet());
 
-            // Loop through every remaining bag
-            while (colors.size() > 0){
-                int index = outers.indexOf(colors.remove(0));
-                int amount = counts.remove(0);
-                // For every bag inside the current color
-                for (String inner : inners.get(index)){
-                    String[] split = inner.split(" ");
-                    int num = Integer.parseInt(split[0]);
-                    // Add the bags to the total
-                    count += amount * num;
-                    int innerIndex = colors.indexOf(split[1]+" "+split[2]);
-                    // If this color isn't in the list
-                    if (innerIndex == -1){
-                        // Add it
-                        colors.add(split[1] + " " + split[2]);
-                        counts.add(amount * num);
-                    }else{
-                        // Add to it
-                        counts.set(innerIndex,counts.get(innerIndex) + amount*num);
+        // Loop until gold is counted
+        while (part2 == 0) {
+            for (String color : remaining) {
+                if (containing.keySet().containsAll(inside.get(color)
+                        .stream()
+                        .map(x -> x.substring(x.indexOf(" ") + 1))
+                        .toList())) {
+                    int total = 0;
+                    for (String inner : inside.get(color)) {
+                        String[] split = inner.split(" ");
+                        int num = Integer.parseInt(split[0]);
+                        total += (containing.get(split[1] + " " + split[2]) + 1) * num;
                     }
+                    if (color.equals("shiny gold")) {
+                        part2 = total;
+                        break;
+                    }
+                    containing.put(color, total);
                 }
             }
 
-            // Print the answer
-            System.out.println(count);
+            remaining.removeAll(containing.keySet());
         }
+
+        // Print the answer
+        Library.print(part1, part2, name);
     }
 }

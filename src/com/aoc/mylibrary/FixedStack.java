@@ -1,26 +1,25 @@
 package com.aoc.mylibrary;
 
+import java.util.Stack;
+
 /**
  * A stack with a fixed size
  * 
  * @author Henry Anderson
  * @version 1.0
  */
-public class FixedStack<T> {
+public class FixedStack<T> extends Stack<T> {
     /**
-     * The stack of elements
+     * The maximum size of the stack
      */
-    private Object[] elements;
-    /**
-     * The number of elements in the stack
-     */
-    private int size = 0;
+    private int capacity;
 
     /**
      * Constructor with a given capacity.
      */
     public FixedStack(int capacity){
-        elements = new Object[capacity];
+        super();
+        this.capacity = capacity;
     }
 
     /**
@@ -29,7 +28,7 @@ public class FixedStack<T> {
      * @return  the stack's capacity
      */
     public int capacity(){
-        return elements.length;
+        return capacity;
     }
     
     /**
@@ -39,12 +38,11 @@ public class FixedStack<T> {
      * @return          <code>true</code> if an element was added;
      *                  <code>false</code> otherwise
      */
-    public boolean push(T element){
-        if (size == elements.length){
-            return false;
+    public T push(T element){
+        if (full()){
+            return null;
         }
-        elements[size++] = element;
-        return true;
+        return super.push(element);
     }
 
     /**
@@ -52,12 +50,11 @@ public class FixedStack<T> {
      * 
      * @return  the top element of the stack, or <code>null</code> if empty
      */
-    @SuppressWarnings("unchecked")
     public T peek(){
         if (empty()){
             return null;
         }
-        return (T)elements[size-1];
+        return super.peek();
     }
 
     /**
@@ -65,30 +62,11 @@ public class FixedStack<T> {
      * 
      * @return  the top element of the stack, or <code>null</code> if empty
      */
-    @SuppressWarnings("unchecked")
     public T pop(){
         if (empty()){
             return null;
         }
-        return (T)elements[--size];
-    }
-
-    /**
-     * Returns the size of the stack.
-     * 
-     * @return  the number of elements in the stack
-     */
-    public int size(){
-        return size;
-    }
-
-    /**
-     * Returns whether the stack is empty.
-     * 
-     * @return  whether the stack is empty
-     */
-    public boolean empty(){
-        return size == 0;
+        return super.pop();
     }
 
     /**
@@ -97,29 +75,7 @@ public class FixedStack<T> {
      * @return  whether size equals capacity
      */
     public boolean full(){
-        return size == elements.length;
-    }
-
-    /**
-     * Empties the stack.
-     */
-    public void clear(){
-        size = 0;
-    }
-    
-    /**
-     * Returns whether the given element is contained in the stack.
-     * 
-     * @param element   the element to search for
-     * @return          whether the stack contains the element
-     */
-    public boolean contains(T element){
-        for (int i=0; i<size; ++i){
-            if (elements[i].equals(element)){
-                return true;
-            }
-        }
-        return false;
+        return size() == capacity;
     }
 
     /**
@@ -128,26 +84,11 @@ public class FixedStack<T> {
      * @return  whether all elements in the stack are the same
      */
     public boolean uniform(){
-        for (int i=1; i<size; ++i){
-            if (!elements[i].equals(elements[0])){
+        for (int i=1; i<size(); ++i){
+            if (!get(i).equals(get(0))){
                 return false;
             }
         }
         return true;
-    }
-
-    /**
-     * Returns the <code>String</code> representation of the stack.
-     */
-    @Override
-    public String toString(){
-        String s = "[";
-        for (int i=0; i<size-1; ++i){
-            s = s + elements[i] + ", ";
-        }
-        if (!empty()){
-            s = s + elements[size-1];
-        }
-        return s + "]";
     }
 }

@@ -4,7 +4,7 @@ public class Main {
     final private static String name = "Day 23: Opening the Turing Lock";
     public static void main(String args[]) {
         // All of the instructions
-        String[][] assembly = Library.getAssembly(args);
+        String[][] assembly = Library.getStringMatrix(args);
         
         // Run the program
         long part1 = compute(assembly,0);

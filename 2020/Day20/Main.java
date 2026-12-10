@@ -1,14 +1,11 @@
-/*
-Henry Anderson
-Advent of Code 2020 Day 20 https://adventofcode.com/2020/day/20
-Input: https://adventofcode.com/2020/day/20/input
-1st command line argument is which part of the daily puzzle to solve
-2nd command line argument is the file name of the input, defaulted to
-    "input.txt"
-*/
-import java.util.*;
-import java.io.*;
+import java.util.ArrayList;
+import java.util.Collections;
+
+import com.aoc.mylibrary.Library;
+
 public class Main {
+    final private static String name = "Day 20: Jurassic Jigsaw";
+
     // A tile of water
     private static class Tile {
         // The actual water of the tile
@@ -21,21 +18,13 @@ public class Main {
         private int width;
 
         // Scanner constructor
-        public Tile(Scanner sc){
-            // Take in the line with the tile ID
-            String line = sc.nextLine();
+        public Tile(String[] input){
             // Save the tile ID
-            tileID = Integer.parseInt(line.substring(5,line.indexOf(':')));
-            line = sc.nextLine();
+            tileID = Integer.parseInt(input[0].substring(5,input[0].indexOf(':')));
             // Continue until the tile ends
-            while (!line.equals("")){
+            for (int i=1; i<input.length; ++i){
                 // Add the next line
-                tile.add(line);
-                if (sc.hasNext()){
-                    line = sc.nextLine();
-                }else{
-                    break;
-                }
+                tile.add(input[i]);
             }
             // Create a number representing the edges clockwise
             for (int i=0; i<tile.size(); ++i){
@@ -244,38 +233,14 @@ public class Main {
             return 0;
         }
     }
-    // The desired problem to solve
-    static int PART;
-    static Scanner sc;
-    // The file containing the puzzle input
-    static String FILE_NAME = "input.txt";
+    
     public static void main(String args[]) {
-        if (args.length < 1 || args.length > 2){
-            System.out.println("Wrong number of arguments");
-            return;
-        }
-        // Take in the part and file name
-        try {
-            PART = Integer.parseInt(args[0]);
-        } catch (Exception e){}
-        if (!(PART == 1 || PART == 2)){
-            System.out.println("Part can only be 1 or 2");
-            return;
-        }
-        if (args.length == 2){
-            FILE_NAME = args[1];
-        }
-        try {
-            sc = new Scanner(new File(FILE_NAME));
-        }catch (Exception e){
-            System.out.println("File not found");
-            return;
-        }
+        String[][] input = Library.getStringMatrix(args,"\n\n","\n");
         // The list of all unplaced tiles
         ArrayList<Tile> tiles = new ArrayList<>();
-        while (sc.hasNext()){
-            // Take in all new tiles
-            tiles.add(new Tile(sc));
+        for (String[] tile : input){
+            // Take in all the tiles
+            tiles.add(new Tile(tile));
         }
 
         // Start at the first tile
@@ -350,52 +315,47 @@ public class Main {
         }
 
         // Part 1 finds the product of the corners' tile IDs
-        if (PART == 1){
-            // Find the product
-            long product = grid.getFirst().getFirst().getID();
-            product *= grid.getLast().getFirst().getID();
-            product *= grid.getFirst().getLast().getID();
-            product *= grid.getLast().getLast().getID();
-
-            // Print the answer
-            System.out.println(product);
-        }
+        // Find the product
+        long part1 = grid.getFirst().getFirst().getID();
+        part1 *= grid.getLast().getFirst().getID();
+        part1 *= grid.getFirst().getLast().getID();
+        part1 *= grid.getLast().getLast().getID();
 
         // Part 2 finds the roughness of the water
-        if (PART == 2){
-            // Merge all of the tiles into one
-            Tile image = null;
-            for (ArrayList<Tile> line : grid){
-                // Merge each row
-                Tile width = line.getFirst();
-                for (int i=1; i<line.size(); ++i){
-                    width.mergeHorizontal(line.get(i));
-                }
-                // Merge the rows together
-                if (image == null){
-                    image = width;
-                }else{
-                    image.mergeVertical(width);
-                }
+        int part2 = 0;
+        // Merge all of the tiles into one
+        Tile image = null;
+        for (ArrayList<Tile> line : grid){
+            // Merge each row
+            Tile width = line.getFirst();
+            for (int i=1; i<line.size(); ++i){
+                width.mergeHorizontal(line.get(i));
             }
-
-            // Loop through each orientation
-            for (int i=0; i<8; ++i){
-                // Flip every fourth, rotate the rest
-                if (i % 4 == 3){
-                    image.flip();
-                }else{
-                    image.rotate();
-                }
-                // Count sea monsters
-                int count = image.count();
-                // More than 0 means it's the answer
-                if (count > 0){
-                    // Print the answer
-                    System.out.println(count);
-                    break;
-                }
+            // Merge the rows together
+            if (image == null){
+                image = width;
+            }else{
+                image.mergeVertical(width);
             }
         }
+
+        // Loop through each orientation
+        for (int i=0; i<8; ++i){
+            // Flip every fourth, rotate the rest
+            if (i % 4 == 3){
+                image.flip();
+            }else{
+                image.rotate();
+            }
+            // Count sea monsters
+            part2 = image.count();
+            // More than 0 means it's the answer
+            if (part2 > 0){
+                break;
+            }
+        }
+
+        // Print the answer
+        Library.print(part1,part2,name);
     }
 }

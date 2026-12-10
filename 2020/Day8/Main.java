@@ -1,131 +1,64 @@
-/*
-Henry Anderson
-Advent of Code 2020 Day 8 https://adventofcode.com/2020/day/8
-Input: https://adventofcode.com/2020/day/8/input
-1st command line argument is which part of the daily puzzle to solve
-2nd command line argument is the file name of the input, defaulted to
-    "input.txt"
-*/
-import java.util.*;
-import java.io.*;
+import java.util.HashSet;
+
+import com.aoc.mylibrary.Library;
+
 public class Main {
-    // The desired problem to solve
-    static int PART;
-    static Scanner sc;
-    // The file containing the puzzle input
-    static String FILE_NAME = "input.txt";
-    public static void main(String args[]) {
-        if (args.length < 1 || args.length > 2){
-            System.out.println("Wrong number of arguments");
-            return;
-        }
-        // Take in the part and file name
-        try {
-            PART = Integer.parseInt(args[0]);
-        } catch (Exception e){}
-        if (!(PART == 1 || PART == 2)){
-            System.out.println("Part can only be 1 or 2");
-            return;
-        }
-        if (args.length == 2){
-            FILE_NAME = args[1];
-        }
-        try {
-            sc = new Scanner(new File(FILE_NAME));
-        }catch (Exception e){
-            System.out.println("File not found");
-            return;
-        }
-        // Take in the entire program
-        ArrayList<String> program = new ArrayList<>();
-        while (sc.hasNext()){
-            program.add(sc.nextLine());
-        }
+    final private static String name = "Day 8: Handheld Halting";
 
-        // Part 1 finds the value of acc at the when the first loop finishes
-        if (PART == 1){
-            // Program counter
-            int i = 0;
-            // Accumulator
-            int acc = 0;
-            // The list of visited instructions
-            ArrayList<Integer> visited = new ArrayList<>();
-            // Continue until a loop is found
-            while (!visited.contains(i)){
-                // Add the instruction
-                visited.add(i);
-                // Split the instruction
-                String[] split = program.get(i).split(" ");
-                // Perform the instruction
-                switch(split[0]){
-                    case "nop" -> {++i;}
-                    case "acc" -> {
-                        acc += Integer.parseInt(split[1]);
-                        ++i;
-                    }
-                    case "jmp" -> {
-                        i += Integer.parseInt(split[1]);
-                    }
-                }
-            }
+    private record ProgramResult(boolean completed, int accumulator) {
+    }
 
-            // Print the answer
-            System.out.println(acc);
-        }
+    public static void main(String[] args) {
+        // Take in the input
+        String[][] code = Library.getStringMatrix(args);
+
+        // Part 1 finds the value of acc when the first loop finishes
+        int part1 = run(code).accumulator();
 
         // Part 2 finds the value of acc after fixing the console
-        if (PART == 2){
-            // Loop through every instruction
-            for (int j=0; j<program.size(); ++j){
-                // Only jmp or nop can be broken
-                if (program.get(j).split(" ")[0].equals("acc")){
-                    continue;
-                }
-                // Swap the instruction
-                boolean nop = program.get(j).split(" ")[0].equals("nop");
-                if (nop){
-                    program.set(j,"jmp" + program.get(j).substring(3));
-                }else{
-                    program.set(j,"nop" + program.get(j).substring(3));
-                }
+        int part2 = 0;
+        // Loop through every instruction
+        for (int i = 0; i < code.length; ++i) {
+            // Only jmp or nop can be broken
+            if (code[i][0].equals("acc")) {
+                continue;
+            }
+            // Swap the instruction
+            code[i][0] = code[i][0].equals("nop") ? "jmp" : "nop";
 
-                // Program counter
-                int i = 0;
-                // Accumulator
-                int acc = 0;
-                // The list of visited instructions
-                ArrayList<Integer> visited = new ArrayList<>();
-                // Continue until a loop is found or the program exits
-                while (!visited.contains(i) && i < program.size()){
-                    // Add the instruction
-                    visited.add(i);
-                    // Split the instruction
-                    String[] split = program.get(i).split(" ");
-                    // Perform the instruction
-                    switch(split[0]){
-                        case "nop" -> {++i;}
-                        case "acc" -> {
-                            acc += Integer.parseInt(split[1]);
-                            ++i;
-                        }
-                        case "jmp" -> {
-                            i += Integer.parseInt(split[1]);
-                        }
-                    }
-                }
+            // See if the change makes the program complete
+            ProgramResult result = run(code);
+            if (result.completed()) {
+                part2 = result.accumulator();
+                break;
+            }
 
-                // If the program exited, print the answer
-                if (i >= program.size()){
-                    System.out.println(acc);
-                    break;
-                }
-                // Return the instruction to normal
-                if (nop){
-                    program.set(j,"nop" + program.get(j).substring(3));
-                }else{
-                    program.set(j,"jmp" + program.get(j).substring(3));
-                }
+            // Revert the instruction
+            code[i][0] = code[i][0].equals("nop") ? "jmp" : "nop";
+        }
+
+        // Print the answer
+        Library.print(part1, part2, name);
+    }
+
+    private static ProgramResult run(String[][] code) {
+        // The instructions that have been executed
+        HashSet<Integer> executed = new HashSet<>();
+        // The accumulator
+        int acc = 0;
+        // Execute the code
+        for (int i = 0; i < code.length; ++i) {
+            if (executed.contains(i)) {
+                return new ProgramResult(false, acc);
+            }
+            executed.add(i);
+            switch (code[i][0]) {
+                case "acc" -> acc += Integer.parseInt(code[i][1]);
+                case "jmp" -> i += Integer.parseInt(code[i][1]) - 1;
             }
         }
+
+        // The program completed
+        return new ProgramResult(true, acc);
     }
 }

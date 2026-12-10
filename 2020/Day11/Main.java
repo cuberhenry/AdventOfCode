@@ -1,162 +1,189 @@
-/*
-Henry Anderson
-Advent of Code 2020 Day 11 https://adventofcode.com/2020/day/11
-Input: https://adventofcode.com/2020/day/11/input
-1st command line argument is which part of the daily puzzle to solve
-2nd command line argument is the file name of the input, defaulted to
-    "input.txt"
-*/
-import java.util.*;
-import java.io.*;
+import java.util.HashMap;
+
+import com.aoc.mylibrary.ArrayState;
+import com.aoc.mylibrary.Library;
+
 public class Main {
-    // The desired problem to solve
-    static int PART;
-    static Scanner sc;
-    // The file containing the puzzle input
-    static String FILE_NAME = "input.txt";
-    public static void main(String args[]) {
-        if (args.length < 1 || args.length > 2){
-            System.out.println("Wrong number of arguments");
-            return;
-        }
-        // Take in the part and file name
-        try {
-            PART = Integer.parseInt(args[0]);
-        } catch (Exception e){}
-        if (!(PART == 1 || PART == 2)){
-            System.out.println("Part can only be 1 or 2");
-            return;
-        }
-        if (args.length == 2){
-            FILE_NAME = args[1];
-        }
-        try {
-            sc = new Scanner(new File(FILE_NAME));
-        }catch (Exception e){
-            System.out.println("File not found");
-            return;
-        }
+    final private static String name = "Day 11: Seating System";
+
+    public static void main(String[] args) {
+        // Take in the input
+        char[][] grid = Library.getCharMatrix(args);
         // Whether each seat is taken
-        HashMap<String,Boolean> seats = new HashMap<>();
-        // The number of rows so far
-        int i = 0;
-        // The horizontal bounds
-        int maxX = 0;
+        HashMap<ArrayState, Boolean> seats1 = new HashMap<>();
         // Take in every row of input
-        while (sc.hasNext()){
-            // Take in the line
-            String line = sc.nextLine();
-            maxX = line.length();
-            // Add each seat to the hashmap
-            for (int j=0; j<line.length(); ++j){
-                if (line.charAt(j) == 'L'){
-                    seats.put(j + " " + i,false);
+        for (int i = 0; i < grid.length; ++i) {
+            for (int j = 0; j < grid[i].length; ++j) {
+                if (grid[i][j] == 'L') {
+                    seats1.put(new ArrayState(new int[] { j, i }), false);
                 }
             }
-            ++i;
         }
-        // The vertical bounds
-        int maxY = i;
+        HashMap<ArrayState, Boolean> seats2 = new HashMap<>(seats1);
 
         // Whether a change has been made since the last iteration
         boolean changed = true;
         // Continue until equilibrium is found
-        while (changed){
+        while (changed) {
             // No change yet
             changed = false;
             // All changes happen at the same time
-            HashMap<String,Boolean> nextSeats = new HashMap<>();
+            HashMap<ArrayState, Boolean> nextSeats1 = new HashMap<>();
+            HashMap<ArrayState, Boolean> nextSeats2 = new HashMap<>();
             // Loop through every seat
-            for (String key : seats.keySet()){
+            for (ArrayState state : seats1.keySet()) {
                 // Get the coordinates
-                String[] split = key.split(" ");
-                int x = Integer.parseInt(split[0]);
-                int y = Integer.parseInt(split[1]);
+                int x = state.getArray()[0];
+                int y = state.getArray()[1];
                 // The number of occupied visible seats
-                int count = 0;
+                int count1 = 0;
+                int count2 = 0;
                 // Loop through every direction
-                for (i=0; i<8; ++i){
+                for (int i = 0; i < 8; ++i) {
                     int nextX = x;
                     int nextY = y;
                     // Move once in that direction
-                    switch(i){
-                        case 0 -> {--nextX; --nextY;}
-                        case 1 -> {--nextX;}
-                        case 2 -> {--nextX; ++nextY;}
-                        case 3 -> {++nextY;}
-                        case 4 -> {++nextX; ++nextY;}
-                        case 5 -> {++nextX;}
-                        case 6 -> {++nextX; --nextY;}
-                        case 7 -> {--nextY;}
+                    switch (i) {
+                        case 0 -> {
+                            --nextX;
+                            --nextY;
+                        }
+                        case 1 -> {
+                            --nextX;
+                        }
+                        case 2 -> {
+                            --nextX;
+                            ++nextY;
+                        }
+                        case 3 -> {
+                            ++nextY;
+                        }
+                        case 4 -> {
+                            ++nextX;
+                            ++nextY;
+                        }
+                        case 5 -> {
+                            ++nextX;
+                        }
+                        case 6 -> {
+                            ++nextX;
+                            --nextY;
+                        }
+                        case 7 -> {
+                            --nextY;
+                        }
                     }
+
+                    int nextX2 = nextX;
+                    int nextY2 = nextY;
 
                     // Part 1 finds equilibrium when each seat looks at only adjacent seats
                     // Part 2 finds equilibrium when each seat looks at each visible seat
-                    if (PART == 2){
-                        // Continue until beyond the bounds or finding another seat
-                        while (!seats.containsKey(nextX + " " + nextY) && nextX >= 0 && nextY >= 0
-                                && nextX < maxX && nextY < maxY){
-                            switch(i){
-                                case 0 -> {--nextX; --nextY;}
-                                case 1 -> {--nextX;}
-                                case 2 -> {--nextX; ++nextY;}
-                                case 3 -> {++nextY;}
-                                case 4 -> {++nextX; ++nextY;}
-                                case 5 -> {++nextX;}
-                                case 6 -> {++nextX; --nextY;}
-                                case 7 -> {--nextY;}
+                    // Continue until beyond the bounds or finding another seat
+                    while (!seats2.containsKey(new ArrayState(new int[] { nextX2, nextY2 }))
+                            && nextX2 >= 0 && nextY2 >= 0
+                            && nextX2 < grid[0].length && nextY2 < grid.length) {
+                        switch (i) {
+                            case 0 -> {
+                                --nextX2;
+                                --nextY2;
+                            }
+                            case 1 -> {
+                                --nextX2;
+                            }
+                            case 2 -> {
+                                --nextX2;
+                                ++nextY2;
+                            }
+                            case 3 -> {
+                                ++nextY2;
+                            }
+                            case 4 -> {
+                                ++nextX2;
+                                ++nextY2;
+                            }
+                            case 5 -> {
+                                ++nextX2;
+                            }
+                            case 6 -> {
+                                ++nextX2;
+                                --nextY2;
+                            }
+                            case 7 -> {
+                                --nextY2;
                             }
                         }
                     }
 
                     // If it's occupied, increase count
-                    if (seats.containsKey(nextX + " " + nextY) && seats.get(nextX + " " + nextY)){
-                        ++count;
+                    if (seats1.getOrDefault(new ArrayState(new int[] { nextX, nextY }), false)) {
+                        ++count1;
+                    }
+                    if (seats2.getOrDefault(new ArrayState(new int[] { nextX2, nextY2 }), false)) {
+                        ++count2;
                     }
                 }
 
                 // If the seat is currently occupied
-                if (seats.get(key)){
-                    // The number of seats required to empty this seat
-                    int tolerance = 4;
-
-                    // Part 2 has a tolerance of 5
-                    if (PART == 2){
-                        tolerance = 5;
-                    }
-                    
+                if (seats1.get(state)) {
                     // If it's beyond the tolerance
-                    if (count >= tolerance){
+                    if (count1 >= 4) {
                         // The seat empties
                         changed = true;
-                        nextSeats.put(key,false);
-                    }else{
+                        nextSeats1.put(state, false);
+                    } else {
                         // The seat remains occupied
-                        nextSeats.put(key,true);
+                        nextSeats1.put(state, true);
                     }
-                // No other visible occupied seats
-                }else if (count == 0){
+                    // No other visible occupied seats
+                } else if (count1 == 0) {
                     // The seat fills
                     changed = true;
-                    nextSeats.put(key,true);
-                }else{
+                    nextSeats1.put(state, true);
+                } else {
                     // The seat remains empty
-                    nextSeats.put(key,false);
+                    nextSeats1.put(state, false);
+                }
+                // If the seat is currently occupied
+                if (seats2.get(state)) {
+                    // If it's beyond the tolerance
+                    if (count2 >= 5) {
+                        // The seat empties
+                        changed = true;
+                        nextSeats2.put(state, false);
+                    } else {
+                        // The seat remains occupied
+                        nextSeats2.put(state, true);
+                    }
+                    // No other visible occupied seats
+                } else if (count2 == 0) {
+                    // The seat fills
+                    changed = true;
+                    nextSeats2.put(state, true);
+                } else {
+                    // The seat remains empty
+                    nextSeats2.put(state, false);
                 }
             }
             // Move on to the next state
-            seats = nextSeats;
+            seats1 = nextSeats1;
+            seats2 = nextSeats2;
         }
 
         // The number of occupied seats at equilibrium
-        int count = 0;
+        int part1 = 0;
+        int part2 = 0;
         // Search every seat
-        for (String key : seats.keySet()){
-            if (seats.get(key)){
-                ++count;
+        for (ArrayState key : seats1.keySet()) {
+            if (seats1.get(key)) {
+                ++part1;
+            }
+            if (seats2.get(key)) {
+                ++part2;
             }
         }
+
         // Print the answer
-        System.out.println(count);
+        Library.print(part1, part2, name);
     }
 }

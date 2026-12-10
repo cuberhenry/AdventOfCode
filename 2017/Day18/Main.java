@@ -89,7 +89,7 @@ public class Main {
     
     public static void main(String args[]) {
         // The list of instructions
-        String[][] assembly = Library.getAssembly(args);
+        String[][] assembly = Library.getStringMatrix(args);
         // The program with the misunderstood instructions
         Duet sounds = new Duet(assembly);
         // The last sound played
