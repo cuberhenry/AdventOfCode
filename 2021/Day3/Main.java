@@ -1,129 +1,76 @@
-/*
-Henry Anderson
-Advent of Code 2021 Day 3 https://adventofcode.com/2021/day/3
-Input: https://adventofcode.com/2021/day/3/input
-1st command line argument is which part of the daily puzzle to solve
-2nd command line argument is the file name of the input, defaulted to
-    "input.txt"
-*/
-import java.util.*;
-import java.io.*;
+import java.util.ArrayList;
+
+import com.aoc.mylibrary.Library;
+
 public class Main {
-    // The desired problem to solve
-    static int PART;
-    static Scanner sc;
-    // The file containing the puzzle input
-    static String FILE_NAME = "input.txt";
-    public static void main(String args[]) {
-        if (args.length < 1 || args.length > 2){
-            System.out.println("Wrong number of arguments");
-            return;
-        }
-        // Take in the part and file name
-        try {
-            PART = Integer.parseInt(args[0]);
-        } catch (Exception e){}
-        if (!(PART == 1 || PART == 2)){
-            System.out.println("Part can only be 1 or 2");
-            return;
-        }
-        if (args.length == 2){
-            FILE_NAME = args[1];
-        }
-        try {
-            sc = new Scanner(new File(FILE_NAME));
-        }catch (Exception e){
-            System.out.println("File not found");
-            return;
-        }
-        // Part 1 finds the product of gamma and epsilon
-        if (PART == 1){
-            // Take in the first line and initialize counts
-            String line = sc.nextLine();
-            int[][] counts = new int[line.length()][2];
-            // For every number, add the counts
-            for (int i=0; i<line.length(); ++i){
-                ++counts[i][line.charAt(i)-'0'];
+    final private static String name = "Day 3: Binary Diagnostic";
+
+    public static void main(String[] args) {
+        // Take in the input
+        int[][] report = Library.getDigitMatrix(args);
+
+        // The values to be found
+        int gamma = 0;
+        int epsilon = 0;
+
+        // Structure for narrowing down ogr and csr
+        ArrayList<int[]> ogr = new ArrayList<>();
+
+        // Count ones for each position
+        int[] ones = new int[report[0].length];
+        for (int[] num : report) {
+            ogr.add(num);
+            for (int i = 0; i < num.length; ++i) {
+                ones[i] += num[i];
             }
-            while (sc.hasNext()){
-                line = sc.nextLine();
-                for (int i=0; i<line.length(); ++i){
-                    ++counts[i][line.charAt(i)-'0'];
-                }
+        }
+
+        // Copy for csr
+        ArrayList<int[]> csr = new ArrayList<>(ogr);
+
+        // Loop through each digit
+        for (int i = 0; i < ones.length; ++i) {
+            // Determine gamma and epsilon
+            gamma <<= 1;
+            epsilon <<= 1;
+            if (ones[i] > report.length / 2) {
+                ++gamma;
+            } else {
+                ++epsilon;
             }
 
-            // The most common bits
-            int gamma = 0;
-            // The least common bits
-            int epsilon = 0;
-            for (int i=0; i<counts.length; ++i){
-                gamma <<= 1;
-                epsilon <<= 1;
-                if (counts[i][1] > counts[i][0]){
-                    ++gamma;
-                }else{
-                    ++epsilon;
-                }
+            final int index = i;
+
+            int ogrOnes = 0;
+            for (int[] num : ogr) {
+                ogrOnes += num[i];
+            }
+            if (ogrOnes > ogr.size()) {
+                ogr.removeIf(num -> num[index] == 0);
+            } else {
+                ogr.removeIf(num -> num[index] == 1);
             }
 
-            // Print the answer
-            System.out.println(gamma * epsilon);
+            int csrOnes = 0;
+            for (int[] num : csr) {
+                csrOnes += num[i];
+            }
+            if (csrOnes > csr.size()) {
+                csr.removeIf(num -> num[index] == 1);
+            } else {
+                csr.removeIf(num -> num[index] == 0);
+            }
         }
 
-        // Part 2 finds the product of the OGR and the CSR
-        if (PART == 2){
-            // Initialize both lists
-            ArrayList<String> ogr = new ArrayList<>();
-            while (sc.hasNext()){
-                ogr.add(sc.nextLine());
-            }
-            ArrayList<String> co2 = new ArrayList<>(ogr);
+        // Calculate the answers
+        // Part 1 finds the power consumption by multiplying the gamma rate by the epsilon rate
+        int part1 = gamma * epsilon;
+        // Part 2 finds the life support rating by multiplying the oxygen generator rating by the
+        // CO2 scrubber rating
+        int part2 = Library.concatenateInt(ogr.getFirst(), 2)
+                * Library.concatenateInt(csr.getFirst(), 2);
 
-            // Loop through every bit
-            for (int i=0; i<ogr.getFirst().length(); ++i){
-                // Ignore if there's only one number left
-                if (ogr.size() > 1){
-                    // Count the number of 0s at position i
-                    int count0s = 0;
-                    for (String number : ogr){
-                        if (number.charAt(i) == '0'){
-                            ++count0s;
-                        }
-                    }
-
-                    // If count0s beats this threshold, remove 1s, otherwise 0s
-                    int threshold = ogr.size()/2;
-                    for (int j=ogr.size()-1; j>=0; --j){
-                        // If the number has the wrong bit, remove it
-                        if (ogr.get(j).charAt(i) == '0' ^ count0s > threshold){
-                            ogr.remove(j);
-                        }
-                    }
-                }
-
-
-                // Ignore if there's only one number left
-                if (co2.size() > 1){
-                    // Count the number of 0s at position i
-                    int count0s = 0;
-                    for (String number : co2){
-                        if (number.charAt(i) == '0'){
-                            ++count0s;
-                        }
-                    }
-                    // If count0s beats this threshold, remove 0s, otherwise 1s
-                    int threshold = co2.size()/2;
-                    for (int j=co2.size()-1; j>=0; --j){
-                        // If the number has the wrong bit, remove it
-                        if (!(co2.get(j).charAt(i) == '0' ^ count0s > threshold)){
-                            co2.remove(j);
-                        }
-                    }
-                }
-            }
-
-            // Print the answer
-            System.out.println(Integer.parseInt(ogr.getFirst(),2) * Integer.parseInt(co2.getFirst(),2));
-        }
+        // Print the answer
+        Library.print(part1, part2, name);
     }
 }

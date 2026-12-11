@@ -121,12 +121,31 @@ public class Library {
         return array;
     }
 
-    public static int[] getIntArray(String[] args) {
-        return getIntArray(args, "\n");
+    public static int[][] getDigitMatrix(String[] args) {
+        char[][] chars = getCharMatrix(args);
+        int[][] matrix = new int[chars.length][chars[0].length];
+        for (int i = 0; i < chars.length; ++i) {
+            for (int j = 0; j < chars.length; ++j) {
+                matrix[i][j] = chars[i][j] - '0';
+            }
+        }
+        return matrix;
     }
 
-    public static int[] getIntArray(String[] args, String delim) {
-        return intSplit(getString(args), delim);
+    public static int[] getIntArray(String[] args) {
+        return getIntArray(args, "\\s");
+    }
+
+    public static int[] getIntArray(String[] args, String delim){
+        return getIntArray(args, delim, 10);
+    }
+
+    public static int[] getIntArray(String[] args, int radix){
+        return getIntArray(args, "\\s", radix);
+    }
+
+    public static int[] getIntArray(String[] args, String delim, int radix) {
+        return intSplit(getString(args), delim, radix);
     }
 
     public static char[] getCharArray(String[] args) {
@@ -206,7 +225,7 @@ public class Library {
     }
 
     public static long[] getLongArray(String[] args) {
-        return longSplit(getString(args), "\n");
+        return longSplit(getString(args), "\\s");
     }
 
     public static long[][] getLongMatrix(String[] args, String delim) {
@@ -492,15 +511,24 @@ public class Library {
     }
 
     public static int[] intSplit(String string) {
-        return intSplit(string, " ");
+        return intSplit(string, "\\D");
     }
 
-    public static int[] intSplit(String string, String delim) {
+    @Deprecated
+    public static int[] intSplit(String string, String delim){
+        return intSplit(string, delim, 10);
+    }
+
+    public static int[] intSplit(String string, int radix){
+        return intSplit(string, "\\D", radix);
+    }
+
+    public static int[] intSplit(String string, String delim, int radix) {
         String[] split = string.split(delim);
         int[] intSplit = new int[split.length];
 
         for (int i = 0; i < split.length; ++i) {
-            intSplit[i] = Integer.parseInt(split[i].trim());
+            intSplit[i] = Integer.parseInt(split[i].trim(),radix);
         }
 
         return intSplit;
@@ -572,11 +600,15 @@ public class Library {
     }
 
     public static int concatenateInt(int[] array) {
+        return concatenateInt(array, 10);
+    }
+
+    public static int concatenateInt(int[] array, int radix) {
         StringBuilder str = new StringBuilder();
         for (int num : array) {
             str.append(num);
         }
-        return Integer.parseInt(str.toString());
+        return Integer.parseInt(str.toString(), radix);
     }
 
     public static long concatenateLong(int[] array) {

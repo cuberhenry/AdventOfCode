@@ -13,7 +13,7 @@ public class Main {
         // Loop through every row of input
         while (sc.hasNext()){
             // Take in and split the row
-            int[] line = Library.intSplit(sc.nextLine(),"\t");
+            int[] line = Library.intSplit(sc.nextLine());
 
             // Collect the first value
             int max = Integer.MIN_VALUE;

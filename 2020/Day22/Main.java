@@ -15,11 +15,11 @@ public class Main {
 
         // Take in the two decks
         input[0] = input[0].substring(input[0].indexOf('\n') + 1);
-        for (int num : Library.intSplit(input[0], "\n")) {
+        for (int num : Library.intSplit(input[0])) {
             player1.add(num);
         }
         input[1] = input[1].substring(input[1].indexOf('\n') + 1);
-        for (int num : Library.intSplit(input[1], "\n")) {
+        for (int num : Library.intSplit(input[1])) {
             player2.add(num);
         }
 

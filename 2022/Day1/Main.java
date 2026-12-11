@@ -12,7 +12,7 @@ public class Main {
 
         // Loop through all lines of input
         for (String elf : elves){
-            array.add(Library.sum(Library.intSplit(elf,"\n")));
+            array.add(Library.sum(Library.intSplit(elf)));
         }
         // Sort and reverse so the biggest numbers are most easily available
         Collections.sort(array);
