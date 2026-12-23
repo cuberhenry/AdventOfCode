@@ -2,7 +2,7 @@ import com.aoc.mylibrary.GameOfLife;
 import com.aoc.mylibrary.Library;
 
 public class Main {
-    final private static String name = "Day 17: Conway Cubes";
+    private static final String NAME = "Day 17: Conway Cubes";
 
     public static void main(String[] args) {
         // Take in the starting grid
@@ -29,6 +29,6 @@ public class Main {
         }
 
         // Print the answer
-        Library.print(part1.size(), part2.size(), name);
+        Library.print(part1.size(), part2.size(), NAME);
     }
 }

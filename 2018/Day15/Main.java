@@ -1,166 +1,133 @@
-import com.aoc.mylibrary.Library;
-import com.aoc.mylibrary.ArrayState;
-import java.util.Scanner;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import com.aoc.mylibrary.ArrayState;
+import com.aoc.mylibrary.Library;
 
 public class Main {
-    final private static String name = "Day 15: Beverage Bandits";
+    private static final String NAME = "Day 15: Beverage Bandits";
 
     // A class representing a unit (goblin or elf)
     private static class Unit {
         // The starting coordinates
-        private int startX;
-        private int startY;
-        // The current coordinates
-        private int x;
-        private int y;
+        private final ArrayState start;
         // Whether this unit is an elf
-        private boolean elf;
+        private final boolean elf;
+        // The current coordinates
+        private ArrayState pos;
         // Current health
         private int health = 200;
         // Current attack
         private int attack = 3;
 
         // Constructor with coordinates and type
-        public Unit(int x, int y, boolean e){
-            startX = x;
-            startY = y;
-            this.x = x;
-            this.y = y;
+        public Unit(ArrayState pos, boolean e) {
+            start = pos;
+            this.pos = pos;
             elf = e;
         }
 
-        // Getter for x
-        public int getX(){
-            return x;
-        }
-
-        // Getter for y
-        public int getY(){
-            return y;
+        // Getter for pos
+        public ArrayState getPos() {
+            return pos;
         }
 
         // Getter for elf
-        public boolean isElf(){
+        public boolean isElf() {
             return elf;
         }
 
         // Getter for health
-        public int getHealth(){
+        public int getHealth() {
             return health;
         }
 
         // Perform the move section of unit's turn
-        public void move(HashSet<ArrayState> grid, ArrayList<Unit> units){
-            // The list of enemies' locations
-            HashSet<ArrayState> targets = new HashSet<>();
-            // Loop through each living unit
-            for (Unit unit : units){
-                // If it's a friendly, skip
-                if (!(elf ^ unit.isElf())){
-                    continue;
-                }
-                // Add its location
-                targets.add(new ArrayState(new int[] {unit.getX(),unit.getY()}));
-            }
-
-            // The first step to be taken if the key is your destination
-            HashMap<ArrayState,ArrayState> firstStep = new HashMap<>();
-            // The list of locations to check
-            LinkedList<ArrayState> queue = new LinkedList<>();
-            // The nearest enemy to step towards
-            ArrayList<ArrayState> nearest = new ArrayList<>();
-            // Add the initial locations
-            ArrayState initialState = new ArrayState(new int[] {x,y});
-            ArrayState zeroState = new ArrayState(new int[] {0,0});
-            queue.add(initialState);
-            firstStep.put(initialState,zeroState);
-
-            // Continue until enemies are found or no enemies can be found
-            while (!queue.isEmpty() && nearest.isEmpty()){
-                // Copy a new queue
-                LinkedList<ArrayState> newQueue = new LinkedList<>();
-                // Continue until this step has been finished
-                while (!queue.isEmpty()){
-                    // Get the coordinates
-                    ArrayState currState = queue.remove();
-                    int[] pos = currState.getArray();
-                    // Look in each direction
-                    for (int i=0; i<4; ++i){
-                        int newX = pos[0];
-                        int newY = pos[1];
-                        switch (i){
-                            case 0 -> {--newY;}
-                            case 1 -> {--newX;}
-                            case 2 -> {++newX;}
-                            case 3 -> {++newY;}
-                        }
-                        ArrayState newState = new ArrayState(new int[] {newX,newY});
-                        // If it's an enemy, add it as an option
-                        if (targets.contains(newState)){
-                            nearest.add(currState);
-                        // Otherwise, if it's a wall, friendly, or already been searched, skip
-                        }else if (grid.contains(newState) || getFromPos(newX,newY,units) != null
-                            || firstStep.containsKey(newState)){
-                            continue;
-                        }
-                        // Add the best first step
-                        if (firstStep.get(currState).equals(zeroState)){
-                            firstStep.put(newState,new ArrayState(new int[] {newX-pos[0],newY-pos[1]}));
-                        }else{
-                            firstStep.put(newState,firstStep.get(currState));
-                        }
-                        // Add the new location to the queue
-                        newQueue.add(newState);
-                    }
-                }
-                queue = newQueue;
-            }
-
-            // No possible moves
-            if (nearest.isEmpty()){
+        public void move(List<Unit> activeUnits) {
+            // If an enemy is already adjacent, don't move
+            if (activeUnits.stream().anyMatch(
+                    unit -> elf != unit.isElf() && pos.getAdjacent().contains(unit.getPos()))) {
                 return;
             }
-            // Get the first in reading order
-            ArrayState min = nearest.getFirst();
-            for (int i=1; i<nearest.size(); ++i){
-                min = Unit.readingOrder(min,nearest.get(i));
+            // Get all occupied states
+            Set<ArrayState> occupied = activeUnits.stream().map(Unit::getPos)
+                    .collect(Collectors.toSet());
+            // Get all empty locations adjacent to an enemy unit
+            Set<ArrayState> targets = activeUnits.stream().filter(unit -> elf != unit.isElf())
+                    .flatMap(unit -> unit.getPos().getAdjacent().stream()
+                            .filter(state -> !walls.contains(state) && !occupied.contains(state)))
+                    .collect(Collectors.toSet());
+            // If there are no target locations or an enemy is already adjacent, don't move
+            if (targets.isEmpty()) {
+                return;
             }
 
-            // Get the first step for that destination
-            int[] change = firstStep.get(min).getArray();
+            ArrayDeque<ArrayState> queue = new ArrayDeque<>();
+            Map<ArrayState, Integer> distance = new HashMap<>();
+            Map<ArrayState, ArrayState> firstStep = new HashMap<>();
+            queue.add(pos);
+            distance.put(pos, 0);
+            firstStep.put(pos, pos);
 
-            // Move in that direction
-            x += change[0];
-            y += change[1];
+            for (int i = 1; !queue.isEmpty(); ++i) {
+                int layerSize = queue.size();
+                ArrayState selectedTarget = null;
+                for (int j = 0; j < layerSize; ++j) {
+                    ArrayState current = queue.remove();
+                    ArrayState currentFirstStep = firstStep.get(current);
+                    ArrayList<ArrayState> adjacent = new ArrayList<>(current.getAdjacent());
+                    adjacent.sort(ArrayState.readingOrder);
+
+                    for (ArrayState next : adjacent) {
+                        if (walls.contains(next) || occupied.contains(next)) {
+                            continue;
+                        }
+
+                        Integer knownDistance = distance.get(next);
+                        if (knownDistance == null) {
+                            distance.put(next, i);
+                            firstStep.put(next, current.equals(pos) ? next : currentFirstStep);
+                            queue.add(next);
+                        } else if (knownDistance == i
+                                && ArrayState.readingOrder.compare(
+                                        current.equals(pos) ? next : currentFirstStep,
+                                        firstStep.get(next)) < 0) {
+                            firstStep.put(next, current.equals(pos) ? next : currentFirstStep);
+                        }
+                    }
+
+                    if (targets.contains(current)
+                            && (selectedTarget == null
+                                    || ArrayState.readingOrder.compare(current,
+                                            selectedTarget) < 0)) {
+                        selectedTarget = current;
+                    }
+                }
+
+                if (selectedTarget != null) {
+                    pos = firstStep.get(selectedTarget);
+                    return;
+                }
+            }
         }
 
         // Perform the attack section of unit's turn
-        public Unit attack(ArrayList<Unit> units){
-            // The unit to attack
-            Unit target = null;
-            // Look in each direction
-            for (int i=0; i<4; ++i){
-                int newX = x;
-                int newY = y;
-                switch (i){
-                    case 0 -> {--newY;}
-                    case 1 -> {--newX;}
-                    case 2 -> {++newX;}
-                    case 3 -> {++newY;}
-                }
-                // Get any unit at that location
-                Unit newTarget = getFromPos(newX,newY,units);
-                // If there's an enemy there with less health than the current target, choose it
-                if (newTarget != null && (elf ^ newTarget.isElf()) && (target == null || newTarget.getHealth() < target.getHealth())){
-                    target = newTarget;
-                }
-            }
+        public Unit attack(List<Unit> activeUnits) {
+            HashSet<ArrayState> adjacent = new HashSet<>(pos.getAdjacent());
+            Unit target = activeUnits.stream()
+                    .filter(unit -> elf != unit.isElf() && adjacent.contains(unit.getPos()))
+                    .min(Comparator.comparingInt(Unit::getHealth)
+                            .thenComparing(Unit::getPos, ArrayState.readingOrder))
+                    .orElse(null);
             // If the target dies, return it
-            if (target != null && target.defend(attack)){
+            if (target != null && target.defend(attack)) {
                 return target;
             }
             // Otherwise, return nothing
@@ -168,55 +135,31 @@ public class Main {
         }
 
         // Defend against an attack, returning true if dead
-        public boolean defend(int attack){
+        public boolean defend(int attack) {
             health -= attack;
             return health <= 0;
         }
 
         // Reset the unit to its factory settings
-        public void reset(){
-            x = startX;
-            y = startY;
+        public void reset() {
+            pos = start;
             health = 200;
         }
 
         // Reset the unit but with the given attack
-        public void reset(int a){
+        public void reset(int a) {
             reset();
             attack = a;
         }
 
-        // Returns the coordinates that are first in reading order
-        public static ArrayState readingOrder(ArrayState left, ArrayState right){
-            int lY = left.getArray()[1];
-            int rY = right.getArray()[1];
-            if (lY < rY){
-                return left;
-            }
-            if (lY > rY){
-                return right;
-            }
-            return left.getArray()[0] < right.getArray()[0] ? left : right;
-        }
-
-        // Gets a unit from an x and y
-        public static Unit getFromPos(int x, int y, ArrayList<Unit> units){
-            for (Unit unit : units){
-                if (unit.getX() == x && unit.getY() == y){
-                    return unit;
-                }
-            }
-            return null;
-        }
-
         // Whether the battle should continue
-        public static boolean battleContinues(ArrayList<Unit> units){
+        public static boolean battleContinues(List<Unit> activeUnits) {
             boolean hasElf = false;
             boolean hasGoblin = false;
-            for (Unit unit : units){
-                if (unit.isElf()){
+            for (Unit unit : activeUnits) {
+                if (unit.isElf()) {
                     hasElf = true;
-                }else{
+                } else {
                     hasGoblin = true;
                 }
             }
@@ -224,85 +167,71 @@ public class Main {
         }
     }
 
-    public static void main(String args[]) {
-        Scanner sc = Library.getScanner(args);
+    /**
+     * The set of walls in the map.
+     */
+    private static final HashSet<ArrayState> walls = new HashSet<>();
 
-        // Take in the map
-        HashSet<ArrayState> grid = new HashSet<>();
-        // All units
-        ArrayList<Unit> units = new ArrayList<>();
-        int height = 0;
-        // Take in every line
-        while (sc.hasNext()){
-            String line = sc.nextLine();
+    public static void main(String[] args) {
+        char[][] grid = Library.getCharMatrix(args);
+        ArrayList<Unit> initialUnits = new ArrayList<>();
+
+        // Loop through every line
+        for (int y = 0; y < grid.length; ++y) {
             // Loop through every character
-            for (int i=0; i<line.length(); ++i){
+            for (int x = 0; x < grid[y].length; ++x) {
                 // If it's a unit
-                if ("EG".contains(""+line.charAt(i))){
+                if ("EG".contains("" + grid[y][x])) {
                     // Add the newly created unit
-                    units.add(new Unit(i,height,line.charAt(i) == 'E'));
-                }else if (line.charAt(i) == '#'){
+                    initialUnits
+                            .add(new Unit(new ArrayState(new int[] { x, y }), grid[y][x] == 'E'));
+                } else if (grid[y][x] == '#') {
                     // Add the wall
-                    grid.add(new ArrayState(new int[] {i,height}));
+                    walls.add(new ArrayState(new int[] { x, y }));
                 }
             }
-            ++height;
         }
 
         // The answer to the problem
-        int part1 = simulate(grid,new ArrayList<>(units),false);
-        int part2 = 0;
+        int part1 = simulate(new ArrayList<>(initialUnits), false);
+        int part2 = -1;
 
         // Loop through each attack between 3 and every unit's health
-        for (int i=4; i<=200; ++i){
+        for (int i = 4; part2 == -1; ++i) {
             // Get a temporary array containing the currently alive units
-            ArrayList<Unit> thisUnits = new ArrayList<>(units);
+            ArrayList<Unit> thisUnits = new ArrayList<>(initialUnits);
             // Reset all units
-            for (Unit unit : units){
+            for (Unit unit : initialUnits) {
                 // Give elves an attack boost
-                if (unit.isElf()){
+                if (unit.isElf()) {
                     unit.reset(i);
-                }else{
+                } else {
                     unit.reset();
                 }
             }
             // Simulate the combat
-            int answer = simulate(grid,thisUnits,true);
-            // If the elves won, print the answer
-            if (answer > 0){
-                part2 = answer;
-                break;
-            }
+            part2 = simulate(thisUnits, true);
         }
 
         // Print the answer
-        Library.print(part1,part2,name);
+        Library.print(part1, part2, NAME);
     }
 
     // Simulates combat
-    private static int simulate(HashSet<ArrayState> grid, ArrayList<Unit> units, boolean noDeaths){
+    private static int simulate(ArrayList<Unit> units, boolean noDeaths) {
         // Continue until the battle finishes
-        for (int rounds=0; true; ++rounds){
+        for (int rounds = 0; true; ++rounds) {
             // Sort the units in reading order
-            units.sort((a,b) -> {
-                int aY = a.getY();
-                int bY = b.getY();
-                if (aY < bY){
-                    return -1;
-                }
-                if (aY > bY){
-                    return 1;
-                }
-                return a.getX() < b.getX() ? -1 : 1;
-            });
+            units.sort((a, b) -> ArrayState.readingOrder.compare(a.getPos(), b.getPos()));
 
             // Loop through each unit
-            for (int i=0; i<units.size(); ++i){
+            int unitIndex = 0;
+            while (unitIndex < units.size()) {
                 // Stop if there are no enemies to attack
-                if (!Unit.battleContinues(units)){
+                if (!Unit.battleContinues(units)) {
                     // Get the sum of all remaining units' health
                     int answer = 0;
-                    for (Unit unit : units){
+                    for (Unit unit : units) {
                         answer += unit.getHealth();
                     }
                     // Multiply by the number of completed rounds
@@ -310,26 +239,24 @@ public class Main {
                 }
 
                 // Get the unit
-                Unit unit = units.get(i);
+                Unit unit = units.get(unitIndex);
                 // Move the unit and record whether it moved
-                unit.move(grid,units);
+                unit.move(units);
                 // Get the result of the unit's attack
                 Unit target = unit.attack(units);
                 // If the target died
-                if (target != null){
+                if (target != null) {
                     // Part 2 requires that no elf dies
-                    if (noDeaths){
-                        // If an elf died
-                        if (target.isElf()){
-                            // Return failure
-                            return -1;
-                        }
+                    if (noDeaths && target.isElf()) {
+                        // Return failure
+                        return -1;
                     }
 
                     // Remove the dead unit
                     units.remove(target);
-                    i = units.indexOf(unit);
+                    unitIndex = units.indexOf(unit);
                 }
+                ++unitIndex;
             }
         }
     }

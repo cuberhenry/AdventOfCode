@@ -5,9 +5,9 @@ import java.util.Stack;
 import com.aoc.mylibrary.Library;
 
 public class Main {
-    final private static String name = "Day 22: Crab Combat";
+    private static final String NAME = "Day 22: Crab Combat";
 
-    public static void main(String args[]) {
+    public static void main(String[] args) {
         String[] input = Library.getStringArray(args, "\n\n");
         // Each player's deck
         ArrayDeque<Integer> player1 = new ArrayDeque<>();
@@ -140,6 +140,6 @@ public class Main {
         }
 
         // Print the answer
-        Library.print(part1, part2, name);
+        Library.print(part1, part2, NAME);
     }
 }

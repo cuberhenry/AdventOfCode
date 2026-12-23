@@ -1,9 +1,11 @@
+import java.util.Arrays;
+
 import com.aoc.mylibrary.Library;
 
 public class Main {
-    final private static String name = "Day 23: Crab Cups";
+    private static final String NAME = "Day 23: Crab Cups";
 
-    public static void main(String args[]) {
+    public static void main(String[] args) {
         // Take in the input
         int[] input = Library.getDigitArray(args);
         // nextCup[i] is the cup after i
@@ -16,21 +18,17 @@ public class Main {
 
         // Setup for Part 2
         // One million cups
-        int[] cups = new int[1000001];
-        // Copy over the original 9 cups
-        for (int i = 1; i < 10; ++i) {
-            cups[i] = nextCup[i];
-        }
+        int[] cups = Arrays.copyOf(nextCup, 1000001);
 
         // Part 1 finds the order of the 9 cups after 100 suffles
         shuffle(nextCup, 100, input[0]);
         // Get the 8 cups values after 1
-        String part1 = "";
+        StringBuilder part1 = new StringBuilder();
         int currCup = 1;
         // Print each cup number
         for (int i = 0; i < 8; ++i) {
             currCup = nextCup[currCup];
-            part1 += currCup;
+            part1.append(currCup);
         }
 
         // Part 2 finds the next 2 cups after 1 after ten million shuffles
@@ -51,7 +49,7 @@ public class Main {
         long part2 = (long) nextCup[1] * nextCup[nextCup[1]];
 
         // Print the answer
-        Library.print(part1, part2, name);
+        Library.print(part1.toString(), part2, NAME);
     }
 
     private static void shuffle(int[] nextCup, int numShuffles, int currentCup) {

@@ -1,103 +1,107 @@
-import com.aoc.mylibrary.ArrayState;
-import com.aoc.mylibrary.IntCode;
-import com.aoc.mylibrary.Library;
 import java.util.HashMap;
 import java.util.Stack;
 
+import com.aoc.mylibrary.ArrayState;
+import com.aoc.mylibrary.IntCode;
+import com.aoc.mylibrary.Library;
+import com.aoc.mylibrary.Pose;
+
 public class Main {
-    final private static String name = "Day 15: Oxygen System";
-    public static void main(String args[]) {
+    private static final String NAME = "Day 15: Oxygen System";
+
+    public static void main(String[] args) {
         // Create the program
         IntCode program = Library.getIntCode(args);
 
         // The map of grid pieces found so far
-        HashMap<ArrayState,Character> map = new HashMap<>();
+        HashMap<ArrayState, Character> map = new HashMap<>();
         // The coordinates of the droid
-        int x = 0;
-        int y = 0;
+        Pose pose = new Pose();
         // Starts on an open spot
-        map.put(new ArrayState(new int[2]),'.');
+        map.put(pose.getPosition(), 'S');
 
         // All of the moves performed from the starting spot
-        Stack<Integer> moves = new Stack<>();
+        Stack<Pose.Direction> moves = new Stack<>();
 
         // The coordinates of the oxygen tank
-        int oxygenX = 0;
-        int oxygenY = 0;
+        ArrayState oxygen = null;
+
+        int minX = 0;
+        int minY = 0;
+        int maxX = 0;
+        int maxY = 0;
 
         // Continue until every unknown spot has been identified
-        while (true){
+        while (true) {
             // The direction in which to look
-            int dir;
-            if (!map.containsKey(new ArrayState(new int[] {x,y+1}))){
-                // Look north
-                dir = 1;
-            }else if (!map.containsKey(new ArrayState(new int[] {x,y-1}))){
-                // Look south
-                dir = 2;
-            }else if (!map.containsKey(new ArrayState(new int[] {x-1,y}))){
-                // Look west
-                dir = 3;
-            }else if (!map.containsKey(new ArrayState(new int[] {x+1,y}))){
-                // Look east
-                dir = 4;
-            }else{
-                // If this happens, the entire map has been filled in
-                if (moves.isEmpty()){
+            Pose.Direction dir = null;
+            for (Pose.Direction direction : Pose.Direction.values()) {
+                if (!map.containsKey(pose.peek(direction))) {
+                    dir = direction;
                     break;
                 }
-                // Back up one move
-                dir = moves.pop();
-                program.addInput(dir % 2 == 1 ? dir + 1 : dir - 1);
-                switch(dir){
-                    case 1 -> {--y;}
-                    case 2 -> {++y;}
-                    case 3 -> {++x;}
-                    case 4 -> {--x;}
+            }
+            if (dir == null) {
+                if (moves.isEmpty()) {
+                    break;
                 }
+                dir = moves.pop().reverse();
+
+                program.addInput(switch (dir) {
+                    case NORTH -> 1;
+                    case SOUTH -> 2;
+                    case WEST -> 3;
+                    case EAST -> 4;
+                });
+                program.run();
+                pose.move(dir);
                 continue;
             }
 
             // Add the input
-            program.addInput(dir);
+            program.addInput(switch (dir) {
+                case NORTH -> 1;
+                case SOUTH -> 2;
+                case WEST -> 3;
+                case EAST -> 4;
+            });
             // Get the response
             long response = program.run().getLast();
-            // The coordinates being examined
-            int newX = x;
-            int newY = y;
-            // Move in the given direction
-            switch(dir){
-                case 1 -> {++newY;}
-                case 2 -> {--newY;}
-                case 3 -> {--newX;}
-                case 4 -> {++newX;}
-            }
-            ArrayState state = new ArrayState(new int[] {newX,newY});
+            // Look in the given direction
+            ArrayState state = pose.peek(dir);
             // Wall, don't move
-            if (response == 0){
+            if (response == 0) {
                 // Add a wall there
-                map.put(state,'#');
-            }else{
+                map.put(state, '#');
+                minX = Math.min(minX, state.getArray()[0]);
+                maxX = Math.max(maxX, state.getArray()[0]);
+                minY = Math.min(minY, state.getArray()[1]);
+                maxY = Math.max(maxY, state.getArray()[1]);
+            } else {
                 // The move actually happened
-                moves.push(dir);
-                x = newX;
-                y = newY;
+                pose.move(dir);
+                moves.add(dir);
                 // Add an open spot
-                map.put(state,'.');
+                if (!map.containsKey(state)) {
+                    map.put(state, '.');
+                    minX = Math.min(minX, state.getArray()[0]);
+                    maxX = Math.max(maxX, state.getArray()[0]);
+                    minY = Math.min(minY, state.getArray()[1]);
+                    maxY = Math.max(maxY, state.getArray()[1]);
+                }
                 // If it's the oxygen tank, save the coordinates
-                if (response == 2){
-                    oxygenX = x;
-                    oxygenY = y;
+                if (response == 2) {
+                    oxygen = state;
                 }
             }
         }
-        
+
         // Part 1 finds the distance from start to the oxygen tank
-        long part1 = Library.BFS(map,oxygenX,oxygenY,0,0);
+        long part1 = Library.getSteps(map, oxygen, 'S');
         // Part 2 finds the number of minutes to fill the whole ship with oxygen
-        long part2 = Library.BFS(map,oxygenX,oxygenY);
+        long part2 = Library.getSteps(map, oxygen);
 
         // Print the answer
-        Library.print(part1,part2,name);
+        Library.print(part1, part2, NAME);
     }
 }

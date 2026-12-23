@@ -4,7 +4,7 @@ import java.util.Collections;
 import com.aoc.mylibrary.Library;
 
 public class Main {
-    final private static String name = "Day 10: Adapter Array";
+    private static final String NAME = "Day 10: Adapter Array";
 
     public static void main(String[] args) {
         // Take in the input
@@ -61,6 +61,6 @@ public class Main {
         long part2 = arrangements[0];
 
         // Print the answer
-        Library.print(part1, part2, name);
+        Library.print(part1, part2, NAME);
     }
 }

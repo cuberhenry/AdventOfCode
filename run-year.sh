@@ -83,7 +83,7 @@ if [ "$DIAGNOSTIC" = true ]; then
 
     while IFS= read -r DAY_DIR; do
 
-        DAY=$(basename "$DAY_DIR" | sed 's/Day//')
+        DAY=$(basename "$DAY_DIR" | sed 's/Day//; s/^0*//')
 
         echo ""
         echo "Day $DAY"
@@ -234,7 +234,7 @@ check_answer() {
 # Normal execution
 while IFS= read -r DAY_DIR; do
 
-    DAY=$(basename "$DAY_DIR" | sed 's/Day//')
+    DAY=$(basename "$DAY_DIR" | sed 's/Day//; s/^0*//')
 
     # Compile and run Java program
     OUTPUT=$(cd "$DAY_DIR" && {

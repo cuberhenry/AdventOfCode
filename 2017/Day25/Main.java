@@ -1,21 +1,24 @@
-import com.aoc.mylibrary.Library;
-import java.util.Scanner;
 import java.util.ArrayList;
+import java.util.Scanner;
+
+import com.aoc.mylibrary.Library;
 
 public class Main {
-    final private static String name = "Day 25: The Halting Problem";
-    public static void main(String[] args){
+    private static final String NAME = "Day 25: The Halting Problem";
+
+    public static void main(String[] args) {
+        // Get a scanner over the input
         Scanner sc = Library.getScanner(args);
-        
+
         // The list of possible states
         ArrayList<int[][]> states = new ArrayList<>();
         // The current state, given by the first line of input
         int state = sc.nextLine().split(" ")[3].charAt(0) - 'A';
         // The number of steps to perform before the checksum
         int steps = Integer.parseInt(sc.nextLine().split(" ")[5]);
-        
+
         // Continue until all states have been dissected
-        while (sc.hasNextLine()){
+        while (sc.hasNextLine()) {
             // Skip the consistent lines
             sc.nextLine();
             sc.nextLine();
@@ -23,7 +26,7 @@ public class Main {
             // The instructions to perform in this state
             int[][] instructions = new int[2][3];
             // Loop through each possible value (0 or 1)
-            for (int i=0; i<2; ++i){
+            for (int i = 0; i < 2; ++i) {
                 sc.nextLine();
                 // The value to write at the current position
                 instructions[i][0] = sc.nextLine().split(" ")[8].charAt(0) - '0';
@@ -36,22 +39,22 @@ public class Main {
         }
 
         // The current x position of the cursor
-        int x = 0;
+        int cursor = 0;
         // The list of all written ones on the tape
         ArrayList<Integer> ones = new ArrayList<>();
 
         // Loop through all the steps
-        for (int i=0; i<steps; ++i){
+        for (int i = 0; i < steps; ++i) {
             // Get the relevant instructions based on state and value
-            int[] instructions = states.get(state)[ones.contains(x) ? 1 : 0];
+            int[] instructions = states.get(state)[ones.contains(cursor) ? 1 : 0];
             // Write
-            if (instructions[0] == 0){
-                ones.remove(Integer.valueOf(x));
-            }else if (!ones.contains(x)){
-                ones.add(x);
+            if (instructions[0] == 0) {
+                ones.remove(Integer.valueOf(cursor));
+            } else if (!ones.contains(cursor)) {
+                ones.add(cursor);
             }
             // Move
-            x += instructions[1];
+            cursor += instructions[1];
             // Switch states
             state = instructions[2];
         }
@@ -63,6 +66,6 @@ public class Main {
         String part2 = "Reboot the Printer";
 
         // Print the answer
-        Library.print(part1,part2,name);
+        Library.print(part1, part2, NAME);
     }
 }

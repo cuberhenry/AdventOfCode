@@ -1,45 +1,38 @@
 import com.aoc.mylibrary.Library;
-import java.util.Scanner;
-import java.util.ArrayList;
 
 public class Main {
-    final private static String name = "Day 13: Packet Scanners";
-    public static void main(String args[]) {
-        Scanner sc = Library.getScanner(args);
+    private static final String NAME = "Day 13: Packet Scanners";
+
+    public static void main(String[] args) {
+        int[][] scanners = Library.getIntMatrix(args);
 
         // The answer to the problem
         int part1 = 0;
         int part2 = 0;
 
-        // The list of scanners
-        ArrayList<int[]> scanners = new ArrayList<>();
-        // Add each scanner
-        while (sc.hasNext()){
-            int[] scanner = Library.intSplit(sc.nextLine(),": ");
-            scanners.add(scanner);
-
+        // Part 1 finds the severity of leaving immediately
+        for (int[] scanner : scanners) {
             // If the scanner is at position 0 with 0 delay
-            if (scanner[0] % ((scanner[1]-1)*2) == 0){
+            if (scanner[0] % ((scanner[1] - 1) * 2) == 0) {
                 // Add this layer's severity
                 part1 += scanner[0] * scanner[1];
             }
         }
 
-        // Loop through every scanner
-        for (int i=0; i<scanners.size(); ++i){
-            // Grab the scanner
-            int[] scanner = scanners.get(i);
-
+        // Part 2 finds the fewest picoseconds of delay necessary to avoid all scanners
+        int index = 0;
+        while (index < scanners.length) {
             // If the scanner is at position 0
-            if ((scanner[0]+part2) % ((scanner[1]-1)*2) == 0){
+            if ((scanners[index][0] + part2) % ((scanners[index][1] - 1) * 2) == 0) {
                 // Increase the delay
                 ++part2;
                 // Restart the checking
-                i = -1;
+                index = -1;
             }
+            ++index;
         }
 
         // Print the answer
-        Library.print(part1,part2,name);
+        Library.print(part1, part2, NAME);
     }
 }

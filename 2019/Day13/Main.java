@@ -1,11 +1,14 @@
+import java.util.List;
+
 import com.aoc.mylibrary.IntCode;
 import com.aoc.mylibrary.Library;
-import java.util.ArrayList;
 
 public class Main {
-    final private static String name = "Day 13: Care Package";
-    public static void main(String args[]) {
-        String input = Library.getString(args);
+    private static final String NAME = "Day 13: Care Package";
+
+    public static void main(String[] args) {
+        // Take in the input
+        long[] input = Library.getLongArray(args);
 
         // The number of blocks
         int part1 = 0;
@@ -20,13 +23,13 @@ public class Main {
         // Create the program
         IntCode program = new IntCode(input);
         // Continue until the program is finished
-        while (!program.isFinished()){
+        while (!program.isFinished()) {
             // Get the output
-            ArrayList<Long> output = program.run();
+            List<Long> output = program.run();
 
             // Loop through every three outputs
-            for (int i=0; i<output.size(); i+=3){
-                if (output.get(i+2) == 2){
+            for (int i = 0; i < output.size(); i += 3) {
+                if (output.get(i + 2) == 2) {
                     // Block
                     ++part1;
                 }
@@ -35,38 +38,38 @@ public class Main {
 
         // Part 2 finds the final score after destroying all the blocks
         program = new IntCode(input);
-        program.updateProgram(0,2);
+        program.updateProgram(0, 2);
 
         // Continue until the program is finished
-        while (!program.isFinished()){
+        while (!program.isFinished()) {
             // Get the output
-            ArrayList<Long> output = program.run();
+            List<Long> output = program.run();
 
             // Loop through every three outputs
-            for (int i=0; i<output.size(); i+=3){
-                if (output.get(i) == -1){
+            for (int i = 0; i < output.size(); i += 3) {
+                if (output.get(i) == -1) {
                     // Score
-                    part2 = output.get(i+2);
-                }else if (output.get(i+2) == 4){
+                    part2 = output.get(i + 2);
+                } else if (output.get(i + 2) == 4) {
                     // Ball
                     ball = output.get(i);
-                }else if (output.get(i+2) == 3){
+                } else if (output.get(i + 2) == 3) {
                     // Paddle
                     paddle = output.get(i);
                 }
             }
 
             // Move the paddle closer to the ball
-            if (ball < paddle){
+            if (ball < paddle) {
                 program.addInput(-1);
-            }else if (ball > paddle){
+            } else if (ball > paddle) {
                 program.addInput(1);
-            }else{
+            } else {
                 program.addInput(0);
             }
         }
 
         // Print the answer
-        Library.print(part1,part2,name);
+        Library.print(part1, part2, NAME);
     }
 }

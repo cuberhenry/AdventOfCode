@@ -1,181 +1,156 @@
-import com.aoc.mylibrary.Library;
-import java.util.Scanner;
 import java.util.HashMap;
+import java.util.Objects;
 import java.util.PriorityQueue;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import com.aoc.mylibrary.AStarNode;
+import com.aoc.mylibrary.ArrayState;
+import com.aoc.mylibrary.Library;
 
 public class Main {
-    final private static String name = "Day 22: Mode Maze";
-    public static void main(String args[]) {
-        Scanner sc = Library.getScanner(args);
+    private static final String NAME = "Day 22: Mode Maze";
 
-        // The depth of the cave, from input
-        int depth = Integer.parseInt(sc.nextLine().split(" ")[1]);
-        // The coordinates of the man's friend
-        int[] coordinates = Library.intSplit(sc.nextLine().split(" ")[1],",");
-        // The list of all recorded erosions by coordinates
-        HashMap<String,Long> erosions = new HashMap<>();
+    /**
+     * A state of climbing in the cave with a given position and tool equipped.
+     */
+    private static class ClimbingPath extends AStarNode {
+        /**
+         * The node's current position.
+         */
+        private final ArrayState pos;
+        /**
+         * The node's current equipped tool.
+         */
+        private final int tool;
 
-        // The total amount of risk
+        /**
+         * Default constructor of initial node.
+         */
+        public ClimbingPath() {
+            super(0);
+            pos = new ArrayState(new int[] { 0, 0 });
+            tool = 1;
+        }
+
+        /**
+         * Constructor with params.
+         * 
+         * @param g    steps taken to reach this node
+         * @param pos  the node's position
+         * @param tool the node's equipped tool
+         */
+        public ClimbingPath(long g, ArrayState pos, int tool) {
+            if (pos.equals(target) && tool != 1) {
+                tool = 1;
+                g += 7;
+            }
+            super(g);
+            this.pos = pos;
+            this.tool = tool;
+        }
+
+        @Override
+        public long calculateH() {
+            return pos.distance(target) + (tool == 1 ? 0L : 7L);
+        }
+
+        @Override
+        public Set<AStarNode> neighbors() {
+            return pos.getAdjacent().stream()
+                    .filter(state -> state.getArray()[0] >= 0 && state.getArray()[1] >= 0)
+                    .map(neighbor -> {
+                        calculateErosion(neighbor);
+
+                        long newG = g() + 1;
+                        int newTool = tool;
+
+                        long newTerrain = erosions.get(neighbor) % 3;
+                        if (newTerrain == tool) {
+                            newG += 7;
+                            newTool = (int) (3 - newTerrain - erosions.get(pos) % 3);
+                        }
+                        return new ClimbingPath(newG, neighbor, newTool);
+                    }).collect(Collectors.toSet());
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(pos, tool);
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof ClimbingPath cp && pos.equals(cp.pos) && tool == cp.tool;
+        }
+    }
+
+    /**
+     * The depth of the cave, from input
+     */
+    private static int depth;
+    /**
+     * The coordinates of the man's friend
+     */
+    private static ArrayState target;
+    /**
+     * The list of all recorded erosions by coordinates
+     */
+    private static final HashMap<ArrayState, Long> erosions = new HashMap<>();
+
+    public static void main(String[] args) {
+        // Take in the input
+        int[] input = Library.getIntArray(args);
+        depth = input[0];
+        int xTarget = input[1];
+        int yTarget = input[2];
+        target = new ArrayState(new int[] { xTarget, yTarget });
+
+        // Part 1 finds the total amount of risk between the entrance and the target
         int part1 = 0;
         // Loop through every square between the mouth and the target
-        for (int i=0; i<=coordinates[1]; ++i){
-            for (int j=0; j<=coordinates[0]; ++j){
+        for (int y = 0; y <= yTarget; ++y) {
+            for (int x = 0; x <= xTarget; ++x) {
+                ArrayState state = new ArrayState(new int[] { x, y });
                 // Calculate erosion
-                if (i == 0 && j == 0 || i == coordinates[1] && j == coordinates[0]){
+                if (y == 0 && x == 0 || y == yTarget && x == xTarget) {
                     // Erosion is 0 at target and mouth
-                    erosions.put(j + " " + i,depth % 20183L);
-                }else if (i == 0){
-                    // X is 0
-                    erosions.put(j + " " + i,(j * 16807L + depth) % 20183);
-                }else if (j == 0){
-                    // Y is 0
-                    erosions.put(j + " " + i,(i * 48271L + depth) % 20183);
-                }else{
-                    // Based on previous two erosion values
-                    erosions.put(j + " " + i,(erosions.get((j-1)+" "+i) * erosions.get(j+" "+(i-1)) + depth) % 20183);
+                    erosions.put(state, depth % 20183L);
+                } else {
+                    calculateErosion(state);
                 }
                 // Add the risk, which is the same as the type
-                part1 += erosions.get(j + " " + i) % 3;
+                part1 += erosions.get(state) % 3;
             }
         }
 
-        // The distances to each square
-        HashMap<String,Integer> dists = new HashMap<>();
-        // Organize states based on Djikstra's
-        PriorityQueue<String> states = new PriorityQueue<>((a,b) -> {
-            String[] aSplit = ((String)a).split(" ");
-            String[] bSplit = ((String)b).split(" ");
-            int aDist = Integer.parseInt(aSplit[0]) + Integer.parseInt(aSplit[1]);
-            int bDist = Integer.parseInt(bSplit[0]) + Integer.parseInt(bSplit[1]);
-            if (aDist < bDist){
-                return -1;
-            }
-            if (aDist > bDist){
-                return 1;
-            }
-            if (dists.containsKey(a) && dists.containsKey(b)){
-                int distA = dists.get(a);
-                int distB = dists.get(b);
-                if (distA < distB){
-                    return -1;
-                }
-                if (distA > distB){
-                    return 1;
-                }
-            }
-            return 0;
-        });
-        // Add the initial state
-        states.add("0 0 1");
-        dists.put("0 0 1",0);
-
-        // The current minimum distance, starting with the maximum
-        // possible distance, assuming a tool change every step
-        int part2 = (coordinates[0] + coordinates[1]) * 8 + 7;
-        // The limits of the calculated erosions
-        int maxX = coordinates[0];
-        int maxY = coordinates[1];
-        // Continue until all states have been searched
-        while (!states.isEmpty()){
-            // Take the state
-            String state = states.remove();
-            String[] split = state.split(" ");
-            // Get the relevant values for the current state
-            int x = Integer.parseInt(split[0]);
-            int y = Integer.parseInt(split[1]);
-            int terrain = (int)(erosions.get(x + " " + y) % 3);
-            int tool = Integer.parseInt(split[2]);
-            int dist = dists.get(state);
-            // Trim states that can't beat the best even with no tool changes
-            if (dist + Math.abs(coordinates[0]-x) + Math.abs(coordinates[1]-y) >= part2){
-                continue;
-            }
-
-            // Loop in each direction
-            for (int i=0; i<4; ++i){
-                // Perform a step
-                int newX = x;
-                int newY = y;
-                switch(i){
-                    case 0 -> {--newX;}
-                    case 1 -> {--newY;}
-                    case 2 -> {++newX;}
-                    case 3 -> {++newY;}
-                }
-                // Stay within the boundaries of the cave
-                if (newX < 0 || newY < 0){
-                    continue;
-                }
-                // Expand the inner boundaries if necessary
-                if (newX > maxX){
-                    // Add the base case
-                    erosions.put(newX + " 0",(newX * 16807L + depth) % 20183);
-                    // Expand from there
-                    for (int j=1; j<=maxY; ++j){
-                        erosions.put(newX + " " + j,(erosions.get((newX-1)+" "+j) * erosions.get(newX+" "+(j-1)) + depth) % 20183);
-                    }
-                    ++maxX;
-                }
-                if (newY > maxY){
-                    // Add the base case
-                    erosions.put("0 " + newY,(newY * 48271L + depth) % 20183);
-                    // Expand from there
-                    for (int j=1; j<=maxX; ++j){
-                        erosions.put(j + " " + newY,(erosions.get((j-1)+" "+newY) * erosions.get(j+" "+(newY-1)) + depth) % 20183);
-                    }
-                    ++maxY;
-                }
-
-                // If the new location is the target
-                if (newX == coordinates[0] && newY == coordinates[1]){
-                    // Get the new values
-                    int newTerrain = 0;
-                    int newDist = dist + 1;
-                    int newTool = tool;
-                    // Equip a tool if you have none equipped
-                    if (newTerrain == newTool){
-                        // Increase time spent
-                        newDist += 7;
-                        newTool = 3 - terrain - newTerrain;
-                    }
-                    // Must end with the torch
-                    if (newTool != 1){
-                        newDist += 7;
-                    }
-                    // Save the new minimum value
-                    part2 = Math.min(newDist,part2);
-                    continue;
-                }
-
-                // Get the new values
-                int newTerrain = (int)(erosions.get(newX + " " + newY) % 3);
-                int newDist = dist + 1;
-                int newTool = tool;
-                // Change tools if it's not compatible with the new terrain
-                if (newTerrain == newTool){
-                    newDist += 7;
-                    newTool = 3 - terrain - newTerrain;
-                }
-                // The new location and tool
-                String newState = newX + " " + newY + " " + newTool;
-
-                // Trim
-                if (dists.containsKey(newState) && newDist >= dists.get(newState)){
-                    continue;
-                }
-                if (newDist + Math.abs(coordinates[0]-newX) + Math.abs(coordinates[1]-newY) >= part2){
-                    continue;
-                }
-
-                // Add the new state
-                dists.put(newState,newDist);
-                if (!states.contains(newState)){
-                    states.add(newState);
-                }
-            }
-        }
+        // Part 2 finds the least number of minutes required to reach the target
+        long part2 = Library.aStar(new ClimbingPath());
 
         // Print the answer
-        Library.print(part1,part2,name);
+        Library.print(part1, part2, NAME);
+    }
+
+    private static void calculateErosion(ArrayState state) {
+        if (erosions.containsKey(state)) {
+            return;
+        }
+        int x = state.getArray()[0];
+        int y = state.getArray()[1];
+        if (y == 0) {
+            // X is 0
+            erosions.put(state, (x * 16807L + depth) % 20183);
+        } else if (x == 0) {
+            // Y is 0
+            erosions.put(state, (y * 48271L + depth) % 20183);
+        } else {
+            ArrayState stateLeft = new ArrayState(new int[] { x - 1, y });
+            calculateErosion(stateLeft);
+            ArrayState stateUp = new ArrayState(new int[] { x, y - 1 });
+            calculateErosion(stateUp);
+            // Based on previous two erosion values
+            erosions.put(state,
+                    (erosions.get(stateLeft) * erosions.get(stateUp) + depth) % 20183);
+        }
     }
 }

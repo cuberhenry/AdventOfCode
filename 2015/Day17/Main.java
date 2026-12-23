@@ -1,8 +1,12 @@
+import java.util.List;
+
 import com.aoc.mylibrary.Library;
+import com.aoc.mylibrary.SubsetList;
 
 public class Main {
-    final private static String name = "Day 17: No Such Thing as Too Much";
-    public static void main(String args[]) {
+    private static final String NAME = "Day 17: No Such Thing as Too Much";
+
+    public static void main(String[] args) {
         // All of the containers
         int[] containers = Library.getIntArray(args);
         // The answer to the problem
@@ -12,42 +16,39 @@ public class Main {
         // The current minimum number of containers
         int min = Integer.MAX_VALUE;
 
-        // Loop through a number for every possible combination
-        for (int i=0; i<(int)Math.pow(2,containers.length); ++i){
-            // The number of liters required filled with the given combination
+        // Loop through every subset
+        SubsetList<Integer> subsets = new SubsetList<>();
+        for (int container : containers) {
+            subsets.add(container);
+        }
+        for (List<Integer> subset : subsets) {
+            // The number of liters the given subset can hold
             int liters = 0;
-            // The number of containers used
-            int numContainers = 0;
-            int num = i;
-            // Loop through every contiainer
-            for (int j=0; num > 0; ++j){
-                if (num % 2 == 1){
-                    ++numContainers;
-                    liters += containers[j];
-                }
-                num /= 2;
+            // Add together the subset's containers
+            for (int size : subset) {
+                liters += size;
             }
-            
+
             // If this combination perfectly contains 150 liters
-            if (liters == 150){
+            if (liters == 150) {
                 // Increase the total
                 ++part1;
 
                 // If it uses the minimum number of containers
-                if (min == numContainers){
+                if (subset.size() == min) {
                     // Increase the total
                     ++part2;
-                // If it uses a new minimum number
-                }else if (min > numContainers){
+                    // If it uses a new minimum number
+                } else if (subset.size() < min) {
                     // Reset the count
                     part2 = 1;
                     // Save the new min
-                    min = numContainers;
+                    min = subset.size();
                 }
             }
         }
 
         // Print the answer
-        Library.print(part1,part2,name);
+        Library.print(part1, part2, NAME);
     }
 }

@@ -1,11 +1,13 @@
-import com.aoc.mylibrary.Library;
-import java.util.Scanner;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Scanner;
+
+import com.aoc.mylibrary.Library;
 
 public class Main {
-    final private static String name = "Day 24: Immune System Simulator 20XX";
+    private static final String NAME = "Day 24: Immune System Simulator 20XX";
 
     // A class representing a group of units
     private static class Group {
@@ -33,26 +35,26 @@ public class Main {
         private boolean selected;
 
         // Create a group from a line of input
-        public Group(String line){
+        public Group(String line) {
             // Split the line, removing extra punctuation
-            String[] split = line.split("[)] | [(]|, |; | ");
+            String[] split = line.split("\\) | \\(|, |; | ");
             // Get the first two values
             units = Integer.parseInt(split[0]);
             hp = Integer.parseInt(split[4]);
             int pointer = 7;
             // Get the immunities and/or weaknesses if they exist
-            while (split[pointer].equals("immune") || split[pointer].equals("weak")){
+            while (split[pointer].equals("immune") || split[pointer].equals("weak")) {
                 HashSet<String> list = new HashSet<>();
                 int index = pointer + 2;
                 // Break point for where the damage types end
-                while (!"immune weak with".contains(split[index])){
+                while (!"immune weak with".contains(split[index])) {
                     list.add(split[index]);
                     ++index;
                 }
                 // Assign the list
-                if (split[pointer].equals("weak")){
+                if (split[pointer].equals("weak")) {
                     weaknesses = list;
-                }else{
+                } else {
                     immunities = list;
                 }
                 pointer = index;
@@ -66,85 +68,85 @@ public class Main {
         }
 
         // Returns how many units are currently alive
-        public int getUnits(){
+        public int getUnits() {
             return units - deadUnits;
         }
 
         // Getter for initiative
-        public int getInitiative(){
+        public int getInitiative() {
             return initiative;
         }
 
         // Getter for effective power
-        public int getEffectivePower(){
+        public int getEffectivePower() {
             return effectivePower;
         }
 
         // Whether this group is weak to the attack type s
-        public boolean isWeak(String s){
+        public boolean isWeak(String s) {
             return weaknesses.contains(s);
         }
 
         // Whether this group is immune to the attack type s
-        public boolean isImmune(String s){
+        public boolean isImmune(String s) {
             return immunities.contains(s);
         }
 
         // Getter for target
-        public Group getTarget(){
+        public Group getTarget() {
             return target;
         }
 
         // Indicates that this group has been selected
-        public void select(){
+        public void select() {
             selected = true;
         }
 
         // Getter for selected
-        public boolean isSelected(){
+        public boolean isSelected() {
             return selected;
         }
 
         // Choose an enemy to target, takes in the list of active enemies
-        public void chooseTarget(ArrayList<Group> enemy){
+        public void chooseTarget(List<Group> enemy) {
             // The damage that can be dealt to target
             int maxDamage = 0;
 
             // Loop through every enemy
-            for (Group group : enemy){
+            for (Group group : enemy) {
                 // Skip enemies that can't be targeted or damaged
-                if (group.isSelected() || group.isImmune(type)){
+                if (group.isSelected() || group.isImmune(type)) {
                     continue;
                 }
                 // Default damage is effective power
                 int damage = effectivePower;
                 // Weakness doubles the damage
-                if (group.isWeak(type)){
+                if (group.isWeak(type)) {
                     damage *= 2;
                 }
                 // Choose the target that will receive the maximum damage dealt
-                if (damage > maxDamage){
+                if (damage > maxDamage) {
                     maxDamage = damage;
                     target = group;
                 }
             }
-            
+
             // Let the target know it's been selected
-            if (target != null){
+            if (target != null) {
                 target.select();
             }
         }
 
         // Deal damage to the target, returns whether target is destroyed
-        public boolean attack(){
+        public boolean attack() {
             // Skip groups that don't have a target
-            if (target == null){
+            if (target == null) {
                 return false;
             }
             // Default damage is effective power
             int damage = effectivePower;
             // Weakness doubles damage
-            if (target.isWeak(type)){
+            if (target.isWeak(type)) {
                 damage *= 2;
             }
             // Damage the target
@@ -152,11 +154,11 @@ public class Main {
         }
 
         // Defend against a given amount of damage, returns whether the group was destroyed
-        public boolean defend(int damage){
+        public boolean defend(int damage) {
             // Only kill a whole number of units
             int numKilled = damage / hp;
             // If the group has been destroyed, return true
-            if (numKilled >= (units - deadUnits)){
+            if (numKilled >= (units - deadUnits)) {
                 return true;
             }
             // Kill the units
@@ -168,18 +170,18 @@ public class Main {
         }
 
         // Resets the group for the next target selection sequence
-        public void clear(){
+        public void clear() {
             target = null;
             selected = false;
         }
 
         // Increments attack damage
-        public void boost(){
+        public void boost() {
             ++attack;
         }
 
         // Resets the entire battle by resurrecting units
-        public void reset(){
+        public void reset() {
             clear();
             deadUnits = 0;
             effectivePower = units * attack;
@@ -187,42 +189,27 @@ public class Main {
     }
 
     // A comparator for Group, ordering by effective power then initiative descending
-    private static class GroupComparator implements Comparator<Group> {
-        public int compare(Group a, Group b){
-            if (a.getEffectivePower() > b.getEffectivePower()){
-                return -1;
-            }
-            if (a.getEffectivePower() < b.getEffectivePower()){
-                return 1;
-            }
+    private static Comparator<Group> comparator = Comparator.comparingInt(Group::getEffectivePower)
+            .thenComparing(Group::getInitiative).reversed();
 
-            if (a.getInitiative() > b.getInitiative()){
-                return -1;
-            }
-            return 1;
-        }
-    }
-
-    public static void main(String args[]) {
+    public static void main(String[] args) {
         Scanner sc = Library.getScanner(args);
 
         // All of the active immune system groups
         ArrayList<Group> immuneSystem = new ArrayList<>();
         // All of the active infection groups
         ArrayList<Group> infection = new ArrayList<>();
-        // Comparator for ordering those two lists
-        GroupComparator defaultComp = new GroupComparator();
         sc.nextLine();
         // Take in all immune system groups
         String line = sc.nextLine();
-        while (!line.equals("")){
+        while (!line.equals("")) {
             // Parse the line into a group
             immuneSystem.add(new Group(line));
             line = sc.nextLine();
         }
         sc.nextLine();
         // Take in all the infection groups
-        while (sc.hasNext()){
+        while (sc.hasNext()) {
             // Parse the line into a group
             infection.add(new Group(sc.nextLine()));
         }
@@ -230,7 +217,7 @@ public class Main {
         // All of the active groups, sorted by initiative (for battles)
         ArrayList<Group> allGroups = new ArrayList<>(immuneSystem);
         allGroups.addAll(infection);
-        allGroups.sort((a,b) -> {
+        allGroups.sort((a, b) -> {
             return a.getInitiative() < b.getInitiative() ? 1 : -1;
         });
 
@@ -244,37 +231,37 @@ public class Main {
         int part2 = 0;
 
         // Continue until one group has won
-        while (!immuneSystem.isEmpty() && !infection.isEmpty()){
+        while (!immuneSystem.isEmpty() && !infection.isEmpty()) {
             // Sort both groups
-            immuneSystem.sort(defaultComp);
-            infection.sort(defaultComp);
+            immuneSystem.sort(comparator);
+            infection.sort(comparator);
 
             // Have each group choose a target in order
-            for (Group group : immuneSystem){
+            for (Group group : immuneSystem) {
                 group.chooseTarget(infection);
             }
-            for (Group group : infection){
+            for (Group group : infection) {
                 group.chooseTarget(immuneSystem);
             }
 
             // Count the total number of alive units
             int numUnits = 0;
-            for (Group group : allGroups){
+            for (Group group : allGroups) {
                 numUnits += group.getUnits();
             }
 
             // Loop through every group
-            for (int i=0; i<allGroups.size(); ++i){
+            for (int i = 0; i < allGroups.size(); ++i) {
                 Group group = allGroups.get(i);
                 // Attack, if the target was destroyed
-                if (group.attack()){
+                if (group.attack()) {
                     int index = allGroups.indexOf(group.getTarget());
                     // Remove it from the alive groups
                     allGroups.remove(group.getTarget());
                     immuneSystem.remove(group.getTarget());
                     infection.remove(group.getTarget());
                     // Update the index if it was a previous group
-                    if (index < i){
+                    if (index < i) {
                         --i;
                     }
                 }
@@ -283,19 +270,19 @@ public class Main {
             }
 
             // Count the remaining units
-            for (Group group : allGroups){
+            for (Group group : allGroups) {
                 numUnits -= group.getUnits();
             }
 
             // Infinite loop catch, give victory to the infection
-            if (numUnits == 0){
+            if (numUnits == 0) {
                 immuneSystem.clear();
             }
 
             // If the immune system lost
-            if (immuneSystem.isEmpty()){
-                if (part1 == 0){
-                    for (Group group : allGroups){
+            if (immuneSystem.isEmpty()) {
+                if (part1 == 0) {
+                    for (Group group : allGroups) {
                         part1 += group.getUnits();
                     }
                 }
@@ -305,22 +292,22 @@ public class Main {
                 infection = new ArrayList<>(infectionCopy);
                 allGroups = new ArrayList<>(allCopy);
                 // Boost all immune system attacks by 1
-                for (Group group : immuneSystem){
+                for (Group group : immuneSystem) {
                     group.boost();
                 }
                 // Reset each group
-                for (Group group : allGroups){
+                for (Group group : allGroups) {
                     group.reset();
                 }
             }
         }
 
         // Count all the units
-        for (Group group : allGroups){
+        for (Group group : allGroups) {
             part2 += group.getUnits();
         }
 
         // Print the answer
-        Library.print(part1,part2,name);
+        Library.print(part1, part2, NAME);
     }
 }

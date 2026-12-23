@@ -7,12 +7,12 @@ public class UniqueLong {
     /**
      * The value of the long
      */
-    private long value;
+    private final long value;
 
     /**
      * A constructor with the <code>long</code> primitive
      */
-    public UniqueLong(long v){
+    public UniqueLong(long v) {
         value = v;
     }
 
@@ -21,7 +21,7 @@ public class UniqueLong {
      * 
      * @return the <code>long</code>
      */
-    public long getValue(){
+    public long getValue() {
         return value;
     }
 }

@@ -3,7 +3,7 @@ import java.util.Stack;
 import com.aoc.mylibrary.Library;
 
 public class Main {
-    final private static String name = "Day 18: Operation Order";
+    private static final String NAME = "Day 18: Operation Order";
 
     public static void main(String[] args) {
         // Take in the input
@@ -25,8 +25,7 @@ public class Main {
             for (int i = 0; i < problem.length(); ++i) {
                 // Perform an action based on the character
                 switch (problem.charAt(i)) {
-                    // Skip spaces
-                    case ' ' -> {}
+                    case ' ' -> {/* Skip spaces */}
                     case '(' -> {
                         // Save pre-paren value and op
                         stack.push(value);
@@ -44,14 +43,12 @@ public class Main {
                             value *= stack.pop();
                         }
                     }
-                    case '+' -> {
+                    case '+' ->
                         // Set the operator
                         op = 0;
-                    }
-                    case '*' -> {
+                    case '*' ->
                         // Set the operator
                         op = 1;
-                    }
                     // Number
                     default -> {
                         // Add or multiply the new number
@@ -87,8 +84,7 @@ public class Main {
             for (int i = 0; i < problem.length(); ++i) {
                 // Perform an action based on the character
                 switch (problem.charAt(i)) {
-                    // Skip spaces
-                    case ' ' -> {}
+                    case ' ' -> {/* Skip spaces */}
                     case '(' -> {
                         // Save pre-paren value and op
                         stack.push(value);
@@ -114,10 +110,9 @@ public class Main {
                             value *= stack.pop();
                         }
                     }
-                    case '+' -> {
+                    case '+' ->
                         // Set the operator
                         op = 0;
-                    }
                     case '*' -> {
                         // Make sure to do all addition first
                         stack.push(value);
@@ -150,6 +145,6 @@ public class Main {
         }
 
         // Print the answer
-        Library.print(part1, part2, name);
+        Library.print(part1, part2, NAME);
     }
 }

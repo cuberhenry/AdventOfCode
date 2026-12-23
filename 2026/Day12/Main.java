@@ -7,7 +7,7 @@ import com.aoc.mylibrary.ArrayState;
 import com.aoc.mylibrary.Library;
 
 public class Main {
-    final private static String name = "Day 12: Unfathomable Workshop";
+    private static final String NAME = "Day 12: Unfathomable Workshop";
 
     public static void main(String[] args) {
         // Part 2 doesn't require any code
@@ -45,10 +45,10 @@ public class Main {
         int workshopSize = mundane.get('T').length;
         // Add the positions of each doorway
         HashMap<ArrayState, Character> doorways = new HashMap<>();
-        doorways.put(new ArrayState(new int[] { 0, workshopSize / 2 }), 'L');
-        doorways.put(new ArrayState(new int[] { workshopSize - 1, workshopSize / 2 }), 'R');
-        doorways.put(new ArrayState(new int[] { workshopSize / 2, 0 }), 'U');
-        doorways.put(new ArrayState(new int[] { workshopSize / 2, workshopSize - 1 }), 'D');
+        doorways.put(new ArrayState(0, workshopSize / 2), 'L');
+        doorways.put(new ArrayState(workshopSize - 1, workshopSize / 2), 'R');
+        doorways.put(new ArrayState(workshopSize / 2, 0), 'U');
+        doorways.put(new ArrayState(workshopSize / 2, workshopSize - 1), 'D');
 
         // The distances across each room from each doorway to each other doorway
         HashMap<Route, Long> distances = new HashMap<>();
@@ -82,7 +82,7 @@ public class Main {
                                     || room[y][x] == '#') {
                                 continue;
                             }
-                            ArrayState newState = new ArrayState(new int[] { x, y });
+                            ArrayState newState = new ArrayState(x, y);
                             if (history.contains(newState)) {
                                 continue;
                             }
@@ -224,6 +224,6 @@ public class Main {
         part1 = distances.get(new Route('T', 'L', 'R'));
 
         // Print the answer
-        Library.print(part1, part2, name);
+        Library.print(part1, part2, NAME);
     }
 }

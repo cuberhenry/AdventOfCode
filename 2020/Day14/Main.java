@@ -1,11 +1,10 @@
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 
 import com.aoc.mylibrary.Library;
 
 public class Main {
-    final private static String name = "Day 14: Docking Data";
+    private static final String NAME = "Day 14: Docking Data";
 
     public static void main(String[] args) {
         // Take in the input
@@ -21,8 +20,8 @@ public class Main {
         for (String[] line : program) {
             // Update the mask
             if (line[0].equals("mask")) {
-                andMask = Long.parseLong(line[1].replaceAll("X", "1"), 2);
-                orMask = Long.parseLong(line[1].replaceAll("X", "0"), 2);
+                andMask = Long.parseLong(line[1].replace("X", "1"), 2);
+                orMask = Long.parseLong(line[1].replace("X", "0"), 2);
             } else {
                 // The address being written to
                 long address = Long.parseLong(line[0].substring(4));
@@ -76,14 +75,14 @@ public class Main {
         long part1 = 0;
         long part2 = 0;
         // Loop through every address that stores a value
-        for (long address : memory1.keySet()) {
-            part1 += memory1.get(address);
+        for (long value : memory1.values()) {
+            part1 += value;
         }
-        for (long address : memory2.keySet()) {
-            part2 += memory2.get(address);
+        for (long value : memory2.values()) {
+            part2 += value;
         }
 
         // Print the answer
-        Library.print(part1, part2, name);
+        Library.print(part1, part2, NAME);
     }
 }

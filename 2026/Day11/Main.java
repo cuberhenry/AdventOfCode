@@ -4,7 +4,7 @@ import java.util.Collections;
 import com.aoc.mylibrary.Library;
 
 public class Main {
-    final private static String name = "Day 11: Sprawling Warehouse";
+    private static final String NAME = "Day 11: Sprawling Warehouse";
 
     public static void main(String[] args) {
         String[][] assembly = Library.getStringMatrix(args);
@@ -133,6 +133,6 @@ public class Main {
         }
 
         // Print the answer
-        Library.print(part1, part2, name);
+        Library.print(part1, part2, NAME);
     }
 }

@@ -5,12 +5,10 @@ import java.util.HashMap;
 import com.aoc.mylibrary.Library;
 
 public class Main {
-    final private static String name = "Day 21: Allergen Assessment";
+    private static final String NAME = "Day 21: Allergen Assessment";
 
-    public static void main(String args[]) {
+    public static void main(String[] args) {
         String[] input = Library.getStringArray(args);
-        // // The list of all allergens
-        // ArrayList<String> allergens = new ArrayList<>();
         // The possible sources for each allergen
         HashMap<String, ArrayList<String>> possibilities = new HashMap<>();
         // The amount of times each ingredient appears
@@ -51,8 +49,8 @@ public class Main {
         // Part 1 finds the count of each ingredient that doesn't have an allergen
         ArrayList<String> ingredients = new ArrayList<>(ingredientCounts.keySet());
         // Remove ingredients that have allergens
-        for (String allergen : possibilities.keySet()) {
-            ingredients.removeAll(possibilities.get(allergen));
+        for (ArrayList<String> allergen : possibilities.values()) {
+            ingredients.removeAll(allergen);
         }
 
         // Sum up the counts of each ingredient's appearances
@@ -85,12 +83,12 @@ public class Main {
         }
 
         // Get the canonical dangerous ingredient list
-        String part2 = answers[0];
+        StringBuilder part2 = new StringBuilder(answers[0]);
         for (int i = 1; i < answers.length; ++i) {
-            part2 += ',' + answers[i];
+            part2.append(',').append(answers[i]);
         }
 
         // Print the answer
-        Library.print(part1, part2, name);
+        Library.print(part1, part2.toString(), NAME);
     }
 }

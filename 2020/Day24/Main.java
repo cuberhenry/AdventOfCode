@@ -4,9 +4,9 @@ import com.aoc.mylibrary.ArrayState;
 import com.aoc.mylibrary.Library;
 
 public class Main {
-    final private static String name = "Day 24: Lobby Layout";
+    private static final String NAME = "Day 24: Lobby Layout";
 
-    public static void main(String args[]) {
+    public static void main(String[] args) {
         // Take in the input
         String[] input = Library.getStringArray(args);
         // The tiles that are black
@@ -29,13 +29,9 @@ public class Main {
                 // Decide a direction based on the character
                 switch (line.charAt(i)) {
                     // East
-                    case 'e' -> {
-                        ++x;
-                    }
+                    case 'e' -> ++x;
                     // West
-                    case 'w' -> {
-                        --x;
-                    }
+                    case 'w' -> --x;
                     // Northwest or northeast
                     case 'n' -> {
                         ++y;
@@ -136,6 +132,6 @@ public class Main {
         int part2 = black.size();
 
         // Print the answer
-        Library.print(part1, part2, name);
+        Library.print(part1, part2, NAME);
     }
 }

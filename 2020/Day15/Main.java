@@ -3,11 +3,11 @@ import java.util.HashMap;
 import com.aoc.mylibrary.Library;
 
 public class Main {
-    final private static String name = "Day 15: Rambunctious Recitation";
+    private static final String NAME = "Day 15: Rambunctious Recitation";
 
     public static void main(String[] args) {
         // Take in the starting numbers
-        int[] starting = Library.getIntArray(args, ",");
+        int[] starting = Library.getIntArray(args);
         // When each number was last spoken
         HashMap<Integer, Integer> history = new HashMap<>();
         // The current turn
@@ -48,6 +48,6 @@ public class Main {
         int part2 = lastNum;
 
         // Print the answer
-        Library.print(part1, part2, name);
+        Library.print(part1, part2, NAME);
     }
 }

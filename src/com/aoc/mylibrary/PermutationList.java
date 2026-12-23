@@ -1,9 +1,9 @@
 package com.aoc.mylibrary;
 
-import java.util.Iterator;
-import java.util.List;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Iterator;
+import java.util.List;
 
 /**
  * An iterable list of permutations of a list
@@ -12,26 +12,26 @@ public class PermutationList<E> implements Iterable<List<E>> {
     /**
      * The master list of items
      */
-    final private List<E> list;
+    private final List<E> list;
 
     /**
      * Empty constructor that creates an empty list
      */
-    public PermutationList(){
+    public PermutationList() {
         list = new ArrayList<>();
     }
 
     /**
      * Constructor that converts an array to a list
      */
-    public PermutationList(E[] array){
+    public PermutationList(E[] array) {
         list = Arrays.asList(array);
     }
 
     /**
      * Constructor that takes in a list
      */
-    public PermutationList(List<E> list){
+    public PermutationList(List<E> list) {
         this.list = list;
     }
 
@@ -40,7 +40,7 @@ public class PermutationList<E> implements Iterable<List<E>> {
      * 
      * @param item the item to add to the list
      */
-    public void add(E item){
+    public void add(E item) {
         list.add(item);
     }
 
@@ -50,17 +50,17 @@ public class PermutationList<E> implements Iterable<List<E>> {
      * @param index the index at which to add the item
      * @param item  the item to add to the list
      */
-    public void add(int index, E item){
-        list.add(index,item);
+    public void add(int index, E item) {
+        list.add(index, item);
     }
 
     /**
      * Returns whether the list contains an item
      * 
-     * @param item  the item to check for
-     * @return      whether the item is in the list
+     * @param item the item to check for
+     * @return whether the item is in the list
      */
-    public boolean contains(E item){
+    public boolean contains(E item) {
         return list.contains(item);
     }
 
@@ -69,7 +69,7 @@ public class PermutationList<E> implements Iterable<List<E>> {
      * 
      * @return the size of the list
      */
-    public int size(){
+    public int size() {
         return list.size();
     }
 
@@ -77,19 +77,19 @@ public class PermutationList<E> implements Iterable<List<E>> {
      * Gets the item at the given index
      * 
      * @param index the index to retrieve
-     * @return      the item at the given index
+     * @return the item at the given index
      */
-    public E get(int index){
+    public E get(int index) {
         return list.get(index);
     }
 
     /**
      * Gets the index of a given item
      * 
-     * @param item  the item to get the index of
-     * @return      the index of the given item
+     * @param item the item to get the index of
+     * @return the index of the given item
      */
-    public int indexOf(E item){
+    public int indexOf(E item) {
         return list.indexOf(item);
     }
 
@@ -104,16 +104,16 @@ public class PermutationList<E> implements Iterable<List<E>> {
         permutations.getFirst().add(list.getFirst());
 
         // Loop through each subsequent item in the list
-        for (int i=1; i<list.size(); ++i){
+        for (int i = 1; i < list.size(); ++i) {
             List<List<E>> newPerms = new ArrayList<>();
 
             // Loop through each permutation in reverse order
-            for (int j=permutations.size()-1; j>=0; --j){
+            for (int j = permutations.size() - 1; j >= 0; --j) {
                 // Loop through each position in the permutation
-                for (int k=permutations.get(j).size(); k>=0; --k){
+                for (int k = permutations.get(j).size(); k >= 0; --k) {
                     // Create a new permutation adding the item at that index
                     ArrayList<E> newPerm = new ArrayList<>(permutations.get(j));
-                    newPerm.add(k,list.get(i));
+                    newPerm.add(k, list.get(i));
                     newPerms.add(newPerm);
                 }
             }

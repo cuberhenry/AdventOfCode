@@ -9,8 +9,9 @@ import com.aoc.mylibrary.Library;
 import com.aoc.mylibrary.SubsetList;
 
 public class Main {
-    final private static String name = "Day 25: Cryostasis";
-    public static void main(String args[]) {
+    private static final String NAME = "Day 25: Cryostasis";
+
+    public static void main(String[] args) {
         // Create the program
         IntCode program = Library.getIntCode(args);
 
@@ -42,50 +43,49 @@ public class Main {
         SubsetList<String> heldItems = new SubsetList<>();
 
         // Continue until all rooms have been searched
-        while (true){
+        while (true) {
             // Get output from the program
-            String outString = "";
-            for (long out : program.run()){
-                char outChar = (char)out;
-                outString += outChar;
+            StringBuilder outString = new StringBuilder();
+            for (Long out : program.run()) {
+                outString.append((char) out.longValue());
             }
 
             // Parse the output
-            Scanner stringSc = new Scanner(outString);
+            Scanner stringSc = new Scanner(outString.toString());
             String line = stringSc.nextLine();
             // Find the name of the current room
-            while (!line.matches("== .* ==")){
+            while (!line.matches("== .* ==")) {
                 line = stringSc.nextLine();
             }
-            String roomName = line.substring(3,line.length()-3);
+            String roomName = line.substring(3, line.length() - 3);
             // Find the start of the list of doors
-            while (!line.equals("Doors here lead:")){
+            while (!line.equals("Doors here lead:")) {
                 line = stringSc.nextLine();
             }
             line = stringSc.nextLine();
             // The list of doors in this room
             ArrayList<String> doors = new ArrayList<>();
-            while (!line.equals("")){
+            while (!line.equals("")) {
                 doors.add(line.substring(2));
                 line = stringSc.nextLine();
             }
             line = stringSc.nextLine();
             ArrayList<String> items = new ArrayList<>();
             // Check if there are any items here
-            if (line.equals("Items here:")){
+            if (line.equals("Items here:")) {
                 line = stringSc.nextLine();
                 // Get the names of the items
-                while (!line.equals("")){
+                while (!line.equals("")) {
                     items.add(line.substring(2));
                     line = stringSc.nextLine();
                 }
             }
             stringSc.close();
-            
+
             // Loop through each item
-            for (String item : items){
+            for (String item : items) {
                 // If it won't break the program
-                if (!forbiddenItems.contains(item)){
+                if (!forbiddenItems.contains(item)) {
                     // Take it
                     program.addInput("take " + item);
                     heldItems.add(item);
@@ -99,9 +99,9 @@ public class Main {
             // A string representing the current moves
             String movesSoFar = moves.toString();
             // Choose the move
-            if (roomName.equals("Security Checkpoint")){
+            if (roomName.equals("Security Checkpoint")) {
                 // Save the door to the pressure sensor
-                nextDoor = doors.get(1 - doors.indexOf(switch(moves.peek()){
+                nextDoor = doors.get(1 - doors.indexOf(switch (moves.peek()) {
                     case "north" -> "south";
                     case "south" -> "north";
                     case "east" -> "west";
@@ -111,35 +111,44 @@ public class Main {
                 movesToDest = moves.toString();
                 // Not exploring a new room
                 exploring = false;
-            // Check each direction if there's a door, you haven't just come from that direction, and you haven't been to that room
-            }else if (doors.contains("north") && (moves.size() == 0 || !moves.peek().equals("south")) && !explored.contains(movesSoFar.substring(0,movesSoFar.length()-1) + (movesSoFar.length() > 2 ? ", " : "") + "north]")){
+                // Check each direction if there's a door, you haven't just come from that
+                // direction, and you haven't been to that room
+            } else if (doors.contains("north") && (moves.isEmpty() || !moves.peek().equals("south"))
+                    && !explored.contains(movesSoFar.substring(0, movesSoFar.length() - 1)
+                            + (movesSoFar.length() > 2 ? ", " : "") + "north]")) {
                 direction = "north";
-            }else if (doors.contains("south") && (moves.size() == 0 || !moves.peek().equals("north")) && !explored.contains(movesSoFar.substring(0,movesSoFar.length()-1) + (movesSoFar.length() > 2 ? ", " : "") + "south]")){
+            } else if (doors.contains("south") && (moves.isEmpty() || !moves.peek().equals("north"))
+                    && !explored.contains(movesSoFar.substring(0, movesSoFar.length() - 1)
+                            + (movesSoFar.length() > 2 ? ", " : "") + "south]")) {
                 direction = "south";
-            }else if (doors.contains("east") && (moves.size() == 0 || !moves.peek().equals("west")) && !explored.contains(movesSoFar.substring(0,movesSoFar.length()-1) + (movesSoFar.length() > 2 ? ", " : "") + "east]")){
+            } else if (doors.contains("east") && (moves.isEmpty() || !moves.peek().equals("west"))
+                    && !explored.contains(movesSoFar.substring(0, movesSoFar.length() - 1)
+                            + (movesSoFar.length() > 2 ? ", " : "") + "east]")) {
                 direction = "east";
-            }else if (doors.contains("west") && (moves.size() == 0 || !moves.peek().equals("east")) && !explored.contains(movesSoFar.substring(0,movesSoFar.length()-1) + (movesSoFar.length() > 2 ? ", " : "") + "west]")){
+            } else if (doors.contains("west") && (moves.isEmpty() || !moves.peek().equals("east"))
+                    && !explored.contains(movesSoFar.substring(0, movesSoFar.length() - 1)
+                            + (movesSoFar.length() > 2 ? ", " : "") + "west]")) {
                 direction = "west";
-            }else if (moves.size() == 0){
+            } else if (moves.isEmpty()) {
                 // All rooms have been explored
                 // Return to the security checkpoint
-                for (String dir : movesToDest.substring(1,movesToDest.length()-1).split(", ")){
+                for (String dir : movesToDest.substring(1, movesToDest.length() - 1).split(", ")) {
                     program.addInput(dir);
                 }
                 program.run();
                 break;
-            }else{
+            } else {
                 // Go back one room
                 exploring = false;
             }
 
-            if (exploring){
+            if (exploring) {
                 // Save relevant values for the new move
                 moves.add(direction);
                 explored.add(moves.toString());
-            }else{
+            } else {
                 // Go back one room
-                direction = switch(moves.pop()){
+                direction = switch (moves.pop()) {
                     case "north" -> "south";
                     case "south" -> "north";
                     case "east" -> "west";
@@ -152,27 +161,28 @@ public class Main {
         }
 
         // Loop through each combination of items
-        for (List<String> subset : heldItems){
+        for (List<String> subset : heldItems) {
             // Drop all items that aren't in this combination
-            for (String item : subset){
+            for (String item : subset) {
                 program.addInput("drop " + item);
             }
             // Move to the sensor
             program.addInput(nextDoor);
 
             // Get the program's output
-            String outString = "";
-            for (long out : program.run()){
-                outString += (char)out;
+            StringBuilder outString = new StringBuilder();
+            for (Long out : program.run()) {
+                outString.append((char) out.longValue());
             }
 
             // If you found the exit
-            if (program.isFinished()){
+            if (program.isFinished()) {
                 // Parse the output
-                Scanner stringSc = new Scanner(outString);
+                Scanner stringSc = new Scanner(outString.toString());
                 // Find the line that includes the answer
                 String line = stringSc.nextLine();
-                while (!line.matches("\"Oh, hello! You should be able to get in by typing \\d* on the keypad at the main airlock.\"")){
+                while (!line.matches(
+                        "\"Oh, hello! You should be able to get in by typing \\d* on the keypad at the main airlock.\"")) {
                     line = stringSc.nextLine();
                 }
                 stringSc.close();
@@ -183,12 +193,12 @@ public class Main {
             }
 
             // Pick up all dropped items
-            for (String item : subset){
+            for (String item : subset) {
                 program.addInput("take " + item);
             }
         }
 
         // Print the answer
-        Library.print(part1,part2,name);
+        Library.print(part1, part2, NAME);
     }
 }

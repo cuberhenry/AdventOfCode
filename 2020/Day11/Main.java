@@ -1,10 +1,11 @@
 import java.util.HashMap;
+import java.util.Map.Entry;
 
 import com.aoc.mylibrary.ArrayState;
 import com.aoc.mylibrary.Library;
 
 public class Main {
-    final private static String name = "Day 11: Seating System";
+    private static final String NAME = "Day 11: Seating System";
 
     public static void main(String[] args) {
         // Take in the input
@@ -31,7 +32,8 @@ public class Main {
             HashMap<ArrayState, Boolean> nextSeats1 = new HashMap<>();
             HashMap<ArrayState, Boolean> nextSeats2 = new HashMap<>();
             // Loop through every seat
-            for (ArrayState state : seats1.keySet()) {
+            for (Entry<ArrayState, Boolean> entry : seats1.entrySet()) {
+                ArrayState state = entry.getKey();
                 // Get the coordinates
                 int x = state.getArray()[0];
                 int y = state.getArray()[1];
@@ -48,30 +50,22 @@ public class Main {
                             --nextX;
                             --nextY;
                         }
-                        case 1 -> {
-                            --nextX;
-                        }
+                        case 1 -> --nextX;
                         case 2 -> {
                             --nextX;
                             ++nextY;
                         }
-                        case 3 -> {
-                            ++nextY;
-                        }
+                        case 3 -> ++nextY;
                         case 4 -> {
                             ++nextX;
                             ++nextY;
                         }
-                        case 5 -> {
-                            ++nextX;
-                        }
+                        case 5 -> ++nextX;
                         case 6 -> {
                             ++nextX;
                             --nextY;
                         }
-                        case 7 -> {
-                            --nextY;
-                        }
+                        case 7 -> --nextY;
                     }
 
                     int nextX2 = nextX;
@@ -88,44 +82,38 @@ public class Main {
                                 --nextX2;
                                 --nextY2;
                             }
-                            case 1 -> {
-                                --nextX2;
-                            }
+                            case 1 -> --nextX2;
                             case 2 -> {
                                 --nextX2;
                                 ++nextY2;
                             }
-                            case 3 -> {
-                                ++nextY2;
-                            }
+                            case 3 -> ++nextY2;
                             case 4 -> {
                                 ++nextX2;
                                 ++nextY2;
                             }
-                            case 5 -> {
-                                ++nextX2;
-                            }
+                            case 5 -> ++nextX2;
                             case 6 -> {
                                 ++nextX2;
                                 --nextY2;
                             }
-                            case 7 -> {
-                                --nextY2;
-                            }
+                            case 7 -> --nextY2;
                         }
                     }
 
                     // If it's occupied, increase count
-                    if (seats1.getOrDefault(new ArrayState(new int[] { nextX, nextY }), false)) {
+                    if (Boolean.TRUE.equals(seats1
+                            .getOrDefault(new ArrayState(new int[] { nextX, nextY }), false))) {
                         ++count1;
                     }
-                    if (seats2.getOrDefault(new ArrayState(new int[] { nextX2, nextY2 }), false)) {
+                    if (Boolean.TRUE.equals(seats2
+                            .getOrDefault(new ArrayState(new int[] { nextX2, nextY2 }), false))) {
                         ++count2;
                     }
                 }
 
                 // If the seat is currently occupied
-                if (seats1.get(state)) {
+                if (Boolean.TRUE.equals(entry.getValue())) {
                     // If it's beyond the tolerance
                     if (count1 >= 4) {
                         // The seat empties
@@ -145,7 +133,7 @@ public class Main {
                     nextSeats1.put(state, false);
                 }
                 // If the seat is currently occupied
-                if (seats2.get(state)) {
+                if (Boolean.TRUE.equals(seats2.get(state))) {
                     // If it's beyond the tolerance
                     if (count2 >= 5) {
                         // The seat empties
@@ -174,16 +162,18 @@ public class Main {
         int part1 = 0;
         int part2 = 0;
         // Search every seat
-        for (ArrayState key : seats1.keySet()) {
-            if (seats1.get(key)) {
+        for (Boolean value : seats1.values()) {
+            if (Boolean.TRUE.equals(value)) {
                 ++part1;
             }
-            if (seats2.get(key)) {
+        }
+        for (Boolean value : seats2.values()) {
+            if (Boolean.TRUE.equals(value)) {
                 ++part2;
             }
         }
 
         // Print the answer
-        Library.print(part1, part2, name);
+        Library.print(part1, part2, NAME);
     }
 }

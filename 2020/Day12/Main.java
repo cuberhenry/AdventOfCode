@@ -1,17 +1,15 @@
 import com.aoc.mylibrary.Library;
+import com.aoc.mylibrary.Pose;
 
 public class Main {
-    final private static String name = "Day 12: Rain Risk";
+    private static final String NAME = "Day 12: Rain Risk";
 
     public static void main(String[] args) {
         String[] input = Library.getStringArray(args);
         // The ship's position
-        int x1 = 0;
-        int y1 = 0;
+        Pose pose = new Pose(Pose.Direction.EAST);
         int x2 = 0;
         int y2 = 0;
-        // The ship's direction
-        int dir = 1;
         // The waypoint's position
         int wayX = 10;
         int wayY = 1;
@@ -24,45 +22,12 @@ public class Main {
 
             // Part 1 reads the directions for the ship
             switch (instruction) {
-                // Move north
-                case 'N' -> {
-                    y1 += num;
-                }
-                // Move south
-                case 'S' -> {
-                    y1 -= num;
-                }
-                // Move east
-                case 'E' -> {
-                    x1 += num;
-                }
-                // Move west
-                case 'W' -> {
-                    x1 -= num;
-                }
-                // Turn left
-                case 'L' -> {
-                    dir = (dir + 4 - num / 90) % 4;
-                }
-                // Turn right
-                case 'R' -> {
-                    dir = (dir + num / 90) % 4;
-                }
-                // Move forward
-                case 'F' -> {
-                    switch (dir) {
-                        case 0 -> {
-                            y1 += num;
-                        }
-                        case 1 -> {
-                            x1 += num;
-                        }
-                        case 2 -> {
-                            y1 -= num;
-                        }
-                        case 3 -> {
-                            x1 -= num;
-                        }
+                // Move
+                case 'N', 'E', 'S', 'W', 'F' -> pose.move(instruction, num);
+                // Turn
+                case 'L', 'R' -> {
+                    for (int i = 0; i < num; i += 90) {
+                        pose.turn(instruction);
                     }
                 }
             }
@@ -70,21 +35,13 @@ public class Main {
             // Part 2 reads the directions using a waypoint
             switch (instruction) {
                 // Move the waypoint north
-                case 'N' -> {
-                    wayY += num;
-                }
-                // Move the waypoint south
-                case 'S' -> {
-                    wayY -= num;
-                }
+                case 'N' -> wayY += num;
                 // Move the waypoint east
-                case 'E' -> {
-                    wayX += num;
-                }
+                case 'E' -> wayX += num;
+                // Move the waypoint south
+                case 'S' -> wayY -= num;
                 // Move the waypoint west
-                case 'W' -> {
-                    wayX -= num;
-                }
+                case 'W' -> wayX -= num;
                 // Rotate the waypoint counterclockwise around the ship
                 case 'L' -> {
                     switch (num / 90) {
@@ -136,10 +93,10 @@ public class Main {
         }
 
         // Get the ending Manhattan distance
-        int part1 = Math.abs(x1) + Math.abs(y1);
+        int part1 = pose.getAbsolute();
         int part2 = Math.abs(x2) + Math.abs(y2);
 
         // Print the answer
-        Library.print(part1, part2, name);
+        Library.print(part1, part2, NAME);
     }
 }

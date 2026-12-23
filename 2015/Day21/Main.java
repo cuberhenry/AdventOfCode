@@ -1,73 +1,66 @@
-import com.aoc.mylibrary.Library;
-import java.util.Scanner;
 import java.util.ArrayList;
 
+import com.aoc.mylibrary.Library;
+
 public class Main {
-    final private static String name = "Day 21: RPG Simulator 20XX";
-    public static void main(String args[]) {
-        Scanner sc = Library.getScanner(args);
+    private static final String NAME = "Day 21: RPG Simulator 20XX";
 
-        // Take in all input, skipping unneeded information
-        sc.next();
-        sc.next();
+    public static void main(String[] args) {
+        // Take in the input
+        int[] input = Library.getIntArray(args);
+
         // The boss' health points
-        int inputHP = sc.nextInt();
-        sc.next();
+        int inputHP = input[0];
         // The boss' attack
-        int inputDamage = sc.nextInt();
-        sc.next();
+        int inputDamage = input[1];
         // The boss' armor
-        int inputArmor = sc.nextInt();
+        int inputArmor = input[2];
 
-        // The list of all weapon options
-        ArrayList<int[]> weapons = new ArrayList<>();
-        // Add all of the weapons
-        // {cost, damage, armor}
-        weapons.add(new int[] {8,4,0});
-        weapons.add(new int[] {10,5,0});
-        weapons.add(new int[] {25,6,0});
-        weapons.add(new int[] {40,7,0});
-        weapons.add(new int[] {74,8,0});
+        // The list of all weapon options in the format [cost, damage, armor]
+        int[][] weapons = {
+                { 8, 4, 0 }, // Dagger
+                { 10, 5, 0 }, // Shortsword
+                { 25, 6, 0 }, // Warhammer
+                { 40, 7, 0 }, // Longsword
+                { 74, 8, 0 } }; // Greataxe
 
         // The list of all armor options
-        ArrayList<int[]> armors = new ArrayList<>();
-        // Add all of the armors
-        armors.add(new int[] {13,0,1});
-        armors.add(new int[] {31,0,2});
-        armors.add(new int[] {53,0,3});
-        armors.add(new int[] {75,0,4});
-        armors.add(new int[] {102,0,5});
-        // No armor is an option
-        armors.add(new int[] {0,0,0});
+        int[][] armors = {
+                { 13, 0, 1 }, // Leather
+                { 31, 0, 2 }, // Chainmail
+                { 53, 0, 3 }, // Splintmail
+                { 75, 0, 4 }, // Bandedmail
+                { 102, 0, 5 }, // Platemail
+                { 0, 0, 0 } }; // No armor
 
         // The list of all ring options
-        ArrayList<int[]> rings = new ArrayList<>();
-        // Add all of the rings
-        rings.add(new int[] {25,1,0});
-        rings.add(new int[] {50,2,0});
-        rings.add(new int[] {100,3,0});
-        rings.add(new int[] {20,0,1});
-        rings.add(new int[] {40,0,2});
-        rings.add(new int[] {80,0,3});
-        // Can choose 0 or 1 rings
-        rings.add(new int[] {0,0,0});
-        rings.add(new int[] {0,0,0});
+        int[][] rings = {
+                { 25, 1, 0 }, // Damage +1
+                { 50, 2, 0 }, // Damge +2
+                { 100, 3, 0 }, // Damage +3
+                { 20, 0, 1 }, // Defense +1
+                { 40, 0, 2 }, // Defense +2
+                { 80, 0, 3 }, // Defense +3
+                // Can choose 0 or 1 rings
+                { 0, 0, 0 }, // No ring
+                { 0, 0, 0 } }; // No ring
 
         // The list of all combinations
-        ArrayList<int[]> stats = new ArrayList<>();
+        ArrayList<int[]> combinations = new ArrayList<>();
 
-        // Loop through ever weapon option
-        for (int[] weapon : weapons){
+        // Loop through every weapon
+        for (int[] weapon : weapons) {
             // Loop through every armor
-            for (int[] armor : armors){
-                for (int i=0; i<rings.size(); ++i){
-                    int[] ring1 = rings.get(i);
-                    for (int j=i+1; j<rings.size(); ++j){
-                        int[] ring2 = rings.get(j);
+            for (int[] armor : armors) {
+                // Loop through every pair of rings
+                for (int i = 0; i < rings.length; ++i) {
+                    int[] ring1 = rings[i];
+                    for (int j = i + 1; j < rings.length; ++j) {
+                        int[] ring2 = rings[j];
                         // Add the combo
-                        stats.add(new int[] {weapon[0]+armor[0]+ring1[0]+ring2[0],
-                                            weapon[1]+armor[1]+ring1[1]+ring2[1],
-                                            weapon[2]+armor[2]+ring1[2]+ring2[2]});
+                        combinations.add(new int[] { weapon[0] + armor[0] + ring1[0] + ring2[0],
+                                weapon[1] + armor[1] + ring1[1] + ring2[1],
+                                weapon[2] + armor[2] + ring1[2] + ring2[2] });
                     }
                 }
             }
@@ -78,24 +71,29 @@ public class Main {
         int part2 = 0;
 
         // Loop through every stat
-        for (int i=0; i<stats.size(); ++i){
+        for (int[] stats : combinations) {
+            // Skip if it can't be either answer
+            if (stats[0] > part1 && stats[0] < part2) {
+                continue;
+            }
+
             // Get the variables
             int youHP = 100;
             int bossHP = inputHP;
-            int youDamage = stats.get(i)[1] - inputArmor;
-            if (youDamage < 1){
+            int youDamage = stats[1] - inputArmor;
+            if (youDamage < 1) {
                 youDamage = 1;
             }
-            int bossDamage = inputDamage - stats.get(i)[2];
-            if (bossDamage < 1){
+            int bossDamage = inputDamage - stats[2];
+            if (bossDamage < 1) {
                 bossDamage = 1;
             }
             // While the battle isn't done
-            while (youHP > 0){
+            while (youHP > 0) {
                 // You attack
                 bossHP -= youDamage;
                 // If the boss loses, break
-                if (bossHP <= 0){
+                if (bossHP <= 0) {
                     break;
                 }
                 // The boss attacks
@@ -103,19 +101,19 @@ public class Main {
             }
 
             // If you won and it was cheaper
-            if (bossHP <= 0 && stats.get(i)[0] < part1){
+            if (bossHP <= 0 && stats[0] < part1) {
                 // Save the cost
-                part1 = stats.get(i)[0];
+                part1 = stats[0];
             }
 
             // If the boss won and it was more expensive
-            if (youHP <= 0 && stats.get(i)[0] > part2){
+            if (youHP <= 0 && stats[0] > part2) {
                 // Save the cost
-                part2 = stats.get(i)[0];
+                part2 = stats[0];
             }
         }
 
         // Print the answer
-        Library.print(part1,part2,name);
+        Library.print(part1, part2, NAME);
     }
 }

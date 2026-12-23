@@ -2,8 +2,9 @@ import com.aoc.mylibrary.IntCode;
 import com.aoc.mylibrary.Library;
 
 public class Main {
-    final private static String name = "Day 21: Springdroid Adventure";
-    public static void main(String args[]) {
+    private static final String NAME = "Day 21: Springdroid Adventure";
+
+    public static void main(String[] args) {
         String input = Library.getString(args);
 
         // Initialize the program
@@ -43,6 +44,6 @@ public class Main {
         long part2 = program.run().getLast();
 
         // Print the answer
-        Library.print(part1,part2,name);
+        Library.print(part1, part2, NAME);
     }
 }

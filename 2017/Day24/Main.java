@@ -1,92 +1,94 @@
-import com.aoc.mylibrary.Library;
-import java.util.Scanner;
-import java.util.ArrayList;
 import java.util.Stack;
 
+import com.aoc.mylibrary.Library;
+
 public class Main {
-    final private static String name = "Day 24: Electromagnetic Moat";
-    public static void main(String[] args){
-        Scanner sc = Library.getScanner(args);
+    private static final String NAME = "Day 24: Electromagnetic Moat";
 
-        // All of the available parts
-        ArrayList<int[]> parts = new ArrayList<>();
-        while (sc.hasNext()){
-            parts.add(Library.intSplit(sc.nextLine(),"/"));
-        }
+    /**
+     * The answers to the problem.
+     * 
+     * @param part1   the strength of the strongest bridge
+     * @param part2   the strength of the strongest longest bridge
+     * @param longest the length of the longest bridge
+     */
+    private static record Answers(int part1, int part2, int longest) {}
 
-        // The pieces currently making up the bridge
-        Stack<int[]> bridge = new Stack<>();
-        // The strongest bridge
-        int part1 = 0;
-        int part2 = 0;
-        // The longest bridge
-        int longest = 0;
+    /**
+     * An array of all the parts.
+     */
+    private static int[][] parts;
+    /**
+     * The current working bridge.
+     */
+    private static final Stack<int[]> bridge = new Stack<>();
 
-        // The current port of the end of the current bridge
-        int port = 0;
-        // The strength of the current bridge
-        int size = 0;
-        // The part currently being examined
-        int index = 0;
-        // Continue until every possible combination has been tried
-        while (true){
-            // Loop through every part
-            while (index < parts.size()){
-                // Can't add the same piece twice
-                if (bridge.contains(parts.get(index))){
-                    ++index;
-                    continue;
-                }
+    public static void main(String[] args) {
+        // Take in the parts
+        parts = Library.getIntMatrix(args);
 
-                // If the piece has a matching port, attach it,
-                // starting over with the new open port
-                if (parts.get(index)[0] == port){
-                    bridge.push(parts.get(index));
-                    port = parts.get(index)[1];
-                    size += parts.get(index)[0] + parts.get(index)[1];
-                    index = 0;
-                }else if (parts.get(index)[1] == port){
-                    bridge.push(parts.get(index));
-                    port = parts.get(index)[0];
-                    size += parts.get(index)[0] + parts.get(index)[1];
-                    index = 0;
-                }else{
-                    // Otherwise, look at the next piece
-                    ++index;
-                }
-            }
-            // If all starting pieces have been examined, quit
-            if (bridge.isEmpty()){
-                break;
-            }
-
-            // Save the strongest bridge
-            part1 = Math.max(part1,size);
-            // If the bridge is longer
-            if (bridge.size() > longest){
-                // Override the strength
-                longest = bridge.size();
-                part2 = size;
-            }else if (bridge.size() == longest){
-                // If they're the same, choose the strongest
-                part2 = Math.max(part2,size);
-            }
-
-            // All pieces have been examined, back out one piece
-            index = parts.indexOf(bridge.pop());
-            // Go back to looking for the previous port
-            if (port == parts.get(index)[0]){
-                port = parts.get(index)[1];
-            }else{
-                port = parts.get(index)[0];
-            }
-            // Decrease by the strength of the last piece
-            size -= parts.get(index)[0] + parts.get(index)[1];
-            // Start looking for the next piece after the one you just tried
-            ++index;
-        }
+        // Get the answers
+        Answers answers = findBridges(0, 0);
 
         // Print the answer
-        Library.print(part1,part2,name);
+        Library.print(answers.part1(), answers.part2(), NAME);
+    }
+
+    /**
+     * Finds the answers to the problem using recursion.
+     * 
+     * @param port the current open port to connect to a new part
+     * @param size the current size of the bridge
+     * @return the answers to the problem
+     */
+    private static Answers findBridges(int port, int size) {
+        // Start with blank answers
+        Answers answers = new Answers(size, size, bridge.size());
+        // Loop through every part
+        for (int i = 0; i < parts.length; ++i) {
+            // Can't add the same piece twice
+            if (bridge.contains(parts[i])) {
+                continue;
+            }
+
+            // If the piece has a matching port, attach it and find any new answers
+            if (parts[i][0] == port) {
+                bridge.push(parts[i]);
+                answers = mergeAnswers(answers,
+                        findBridges(parts[i][1], size + parts[i][0] + parts[i][1]));
+                bridge.pop();
+            } else if (parts[i][1] == port) {
+                bridge.push(parts[i]);
+                answers = mergeAnswers(answers,
+                        findBridges(parts[i][0], size + parts[i][0] + parts[i][1]));
+                bridge.pop();
+            }
+        }
+
+        return answers;
+    }
+
+    /**
+     * Finds the best answers for each of the two parts.
+     * 
+     * @param answers    the first of the answers to merge
+     * @param newAnswers the second of the answers to merge
+     * @return the best answers for each part
+     */
+    private static Answers mergeAnswers(Answers answers, Answers newAnswers) {
+        // Calculate the new part 2 based on the length of each
+        int newPart2;
+        if (answers.longest() > newAnswers.longest()) {
+            newPart2 = answers.part2();
+        } else if (answers.longest() < newAnswers.longest()) {
+            newPart2 = newAnswers.part2();
+        } else {
+            // If the lengths are the same, use the strongest
+            newPart2 = Math.max(answers.part2(), newAnswers.part2());
+        }
+
+        // Combine the answers
+        return new Answers(Math.max(answers.part1(), newAnswers.part1()), newPart2,
+                Math.max(answers.longest(), newAnswers.longest()));
     }
 }

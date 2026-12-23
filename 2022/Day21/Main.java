@@ -4,61 +4,62 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 public class Main {
-    final private static String name = "Day 21: Monkey Math";
-    public static void main(String args[]) {
+    private static final String NAME = "Day 21: Monkey Math";
+
+    public static void main(String[] args) {
         Scanner sc = Library.getScanner(args);
 
         // The monkeys whose number hasn't been calculated
         ArrayList<String[]> uncalculated = new ArrayList<>();
         // Maps monkey names to the number they yell
-        HashMap<String,Long> hash = new HashMap<>();
+        HashMap<String, Long> hash = new HashMap<>();
         // The number humn yells
         long humn = 0;
 
         // Take in all input
-        while (sc.hasNext()){
+        while (sc.hasNext()) {
             // Take in the next line
             String line = sc.nextLine();
             // Save the name
-            String name = line.substring(0,4);
+            String name = line.substring(0, 4);
 
             // If we know the monkey's number, add it to the hashmap
-            if (Character.isDigit(line.charAt(6))){
+            if (Character.isDigit(line.charAt(6))) {
                 long number = Long.parseLong(line.substring(6));
-                if (name.equals("humn")){
+                if (name.equals("humn")) {
                     humn = number;
-                }else{
-                    hash.put(name,number);
+                } else {
+                    hash.put(name, number);
                 }
-            }else{
+            } else {
                 // Otherwise add it to the uncalculated list
-                if (name.equals("root")){
-                    uncalculated.add(0,line.split(": | "));
-                }else{
+                if (name.equals("root")) {
+                    uncalculated.add(0, line.split(": | "));
+                } else {
                     uncalculated.add(line.split(": | "));
                 }
             }
-            
+
         }
-        
+
         // Continue until we run out of monkeys we can calculate
-        for (int i=1; i<uncalculated.size(); ++i){
+        for (int i = 1; i < uncalculated.size(); ++i) {
             // Take the line
             String[] line = uncalculated.get(i);
             // If we're able to calculate
-            if (hash.containsKey(line[1]) && hash.containsKey(line[3])){
+            if (hash.containsKey(line[1]) && hash.containsKey(line[3])) {
                 // Take the two numbers
                 long num1 = hash.get(line[1]);
                 long num2 = hash.get(line[3]);
                 // Perform the operation
-                switch (line[2]){
+                switch (line[2]) {
                     case "+" -> num1 += num2;
                     case "-" -> num1 -= num2;
                     case "/" -> num1 /= num2;
                     case "*" -> num1 *= num2;
                 }
                 // Add the new monkey's number to the hashmap
-                hash.put(line[0],num1);
+                hash.put(line[0], num1);
                 // Remove the monkey from uncalculated
                 uncalculated.remove(i);
                 // Reset the index
@@ -77,24 +78,25 @@ public class Main {
         String monkey;
         // Start at root and look for which monkey is uncalculated
         // and save its required number
-        if (hash.containsKey(uncalculated.getFirst()[1])){
+        if (hash.containsKey(uncalculated.getFirst()[1])) {
             part2 = hash.get(uncalculated.getFirst()[1]);
             monkey = uncalculated.removeFirst()[3];
-        }else{
+        } else {
             part2 = hash.get(uncalculated.getFirst()[3]);
             monkey = uncalculated.removeFirst()[1];
         }
-        
+
         // Go through all monkeys
-        for (int i=0; !uncalculated.isEmpty(); i=(i+1)%(uncalculated.isEmpty() ? 1 : uncalculated.size())){
+        for (int i = 0; !uncalculated.isEmpty(); i = (i + 1)
+                % (uncalculated.isEmpty() ? 1 : uncalculated.size())) {
             // Take the line
             String[] line = uncalculated.get(i);
             // If the monkey's name matches the monkey we're looking for
-            if (line[0].equals(monkey)){
+            if (line[0].equals(monkey)) {
                 // If we know the number of the first monkey
-                if (hash.containsKey(line[1])){
+                if (hash.containsKey(line[1])) {
                     // Perform the operation
-                    switch (line[2]){
+                    switch (line[2]) {
                         case "/" -> part2 = hash.get(line[1]) / part2;
                         case "-" -> part2 = hash.get(line[1]) - part2;
                         case "+" -> part2 -= hash.get(line[1]);
@@ -102,10 +104,10 @@ public class Main {
                     }
                     // Set the monkey to the remaining uncalculated monkey
                     monkey = line[3];
-                // If we know the number of the second monkey
-                }else{
+                    // If we know the number of the second monkey
+                } else {
                     // Perform the operation
-                    switch (line[2]){
+                    switch (line[2]) {
                         case "/" -> part2 *= hash.get(line[3]);
                         case "-" -> part2 += hash.get(line[3]);
                         case "+" -> part2 -= hash.get(line[3]);
@@ -114,7 +116,7 @@ public class Main {
                     // Set the monkey to the remaining uncalculated monkey
                     monkey = line[1];
                 }
-                
+
                 // Remove the now calculated monkey
                 uncalculated.remove(i);
             }
@@ -122,26 +124,27 @@ public class Main {
 
         // Reset to work forwards
         uncalculated = copy;
-        hash.put("humn",humn);
+        hash.put("humn", humn);
 
         // Continue until we run out of monkeys we can calculate
-        for (int i=0; !uncalculated.isEmpty(); i=(i+1)%(uncalculated.isEmpty() ? 1 : uncalculated.size())){
+        for (int i = 0; !uncalculated.isEmpty(); i = (i + 1)
+                % (uncalculated.isEmpty() ? 1 : uncalculated.size())) {
             // Take the line
             String[] line = uncalculated.get(i);
             // If we're able to calculate
-            if (hash.containsKey(line[1]) && hash.containsKey(line[3])){
+            if (hash.containsKey(line[1]) && hash.containsKey(line[3])) {
                 // Take the two numbers
                 long num1 = hash.get(line[1]);
                 long num2 = hash.get(line[3]);
                 // Perform the operation
-                switch (line[2]){
+                switch (line[2]) {
                     case "+" -> num1 += num2;
                     case "-" -> num1 -= num2;
                     case "/" -> num1 /= num2;
                     case "*" -> num1 *= num2;
                 }
                 // Add the new monkey's number to the hashmap
-                hash.put(line[0],num1);
+                hash.put(line[0], num1);
                 // Remove the monkey from uncalculated
                 uncalculated.remove(i);
             }
@@ -150,6 +153,6 @@ public class Main {
         part1 = hash.get("root");
 
         // Print the answer
-        Library.print(part1,part2,name);
+        Library.print(part1, part2, NAME);
     }
 }

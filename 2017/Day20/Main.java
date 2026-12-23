@@ -1,13 +1,13 @@
-import com.aoc.mylibrary.Library;
-import java.util.Scanner;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
+
+import com.aoc.mylibrary.Library;
 
 public class Main {
-    final private static String name = "Day 20: Particle Swarm";
-    public static void main(String[] args){
-        Scanner sc = Library.getScanner(args);
+    private static final String NAME = "Day 20: Particle Swarm";
+
+    public static void main(String[] args) {
+        int[][] input = Library.getIntMatrix(args);
 
         // The list of particles
         ArrayList<int[][]> particles = new ArrayList<>();
@@ -15,103 +15,83 @@ public class Main {
         // The answer to the problem
         int part1 = 0;
         int part2 = 0;
-        
-        // Take in every particle
-        while (sc.hasNext()){
+
+        // Add every particle
+        for (int[] line : input) {
             // The particle's stats
             int[][] particle = new int[3][3];
-            // Dissect the data
-            int[] line = Library.intSplit(sc.nextLine().substring(3),">, v=<|>, a=<|>|,");
-            for (int i=0; i<9; ++i){
-                particle[i/3][i%3] = line[i];
+            for (int i = 0; i < 9; ++i) {
+                particle[i / 3][i % 3] = line[i];
             }
 
             // Add the particle
             particles.add(particle);
 
             // Compare to find the minimum acceleration total
-            if (Library.absSum(particle[2]) < Library.absSum(particles.get(part1)[2])){
+            if (Library.absSum(particle[2]) < Library.absSum(particles.get(part1)[2])) {
                 part1 = particles.size() - 1;
             }
         }
 
         // Continue until all particles have either collided or permanently escaped collision
-        while (!particles.isEmpty()){
+        while (!particles.isEmpty()) {
             // Loop through every particle
-            for (int i=0; i<particles.size(); ++i){
-                // Get the current particle
-                int[][] particle = particles.get(i);
+            for (int[][] particle : particles) {
                 // Simulate its change in velocity and then position
-                for (int j=1; j>=0; --j){
-                    for (int k=2; k>=0; --k){
-                        particle[j][k] += particle[j+1][k];
+                for (int i = 1; i >= 0; --i) {
+                    for (int j = 2; j >= 0; --j) {
+                        particle[i][j] += particle[i + 1][j];
                     }
                 }
             }
 
             // Loop through every particle
-            for (int i=0; i<particles.size(); ++i){
+            for (int i = 0; i < particles.size(); ++i) {
                 // Whether the current particle has collided with any others
                 boolean collided = false;
                 // Loop through every unchecked particle
-                for (int j=i+1; j<particles.size(); ++j){
+                for (int j = particles.size() - 1; j > i; --j) {
                     // If the particles have the same position, remove the second one
-                    if (Arrays.equals(particles.get(i)[0],particles.get(j)[0])){
+                    if (Arrays.equals(particles.get(i)[0], particles.get(j)[0])) {
                         collided = true;
                         particles.remove(j);
-                        --j;
                     }
                 }
                 // Remove the current particle if it collided with at least one other particle
-                if (collided){
+                if (collided) {
                     particles.remove(i);
                     --i;
                 }
             }
 
-            // The list of all of each stat among all particles
-            ArrayList<ArrayList<Integer>> allValues = new ArrayList<>();
-            // Loop through each value type
-            for (int i=0; i<9; ++i){
-                // Create a new list
-                ArrayList<Integer> values = new ArrayList<>();
-                // Loop through every particle
-                for (int[][] particle : particles){
-                    // Add the value
-                    values.add(particle[i/3][i%3]);
+            // Loop through each of the three dimensions
+            for (int i = 0; i < 3; ++i) {
+                // Get the maxes and mins of each of position, velocity, and acceleration
+                int[] maxes = new int[3];
+                int[] mins = new int[3];
+                for (int[][] particle : particles) {
+                    for (int j = 0; j < 3; ++j) {
+                        maxes[j] = Math.max(particle[j][i], maxes[j]);
+                        mins[j] = Math.min(particle[j][i], mins[j]);
+                    }
                 }
-                // Sort the data
-                Collections.sort(values);
-                // Add the data
-                allValues.add(values);
-            }
-            // Loop through every particle
-            for (int i=0; i<particles.size(); ++i){
-                // Get the current particle
-                int[][] particle = particles.get(i);
-                // Loop through each direction
-                for (int j=0; j<3; ++j){
-                    // If the current particle has the greatest position, velocity,
-                    // and acceleration in any given direction
-                    if ((particle[0][j] == allValues.get(j).getFirst() &&
-                        particle[1][j] == allValues.get(j+3).getFirst() &&
-                        particle[2][j] == allValues.get(j+6).getFirst()) ||
-                        (particle[0][j] == allValues.get(j).get(allValues.get(j).size()-1) &&
-                        particle[1][j] == allValues.get(j+3).get(allValues.get(j+3).size()-1) &&
-                        particle[2][j] == allValues.get(j+6).get(allValues.get(j+6).size()-1))){
-
-                        // It cannot collide with any other particle, so remove it
-                        particles.remove(i);
-                        --i;
-                        // Increase the count of uncollided particles
+                // Loop through every particle
+                for (int j = particles.size() - 1; j >= 0; --j) {
+                    int[][] particle = particles.get(j);
+                    // If the particle has the greatest of all three in this dimension, it can't hit
+                    // anything
+                    if (particle[0][i] == maxes[0] && particle[1][i] == maxes[1]
+                            && particle[2][i] == maxes[2]
+                            || particle[0][i] == mins[0] && particle[1][i] == mins[1]
+                                    && particle[2][i] == mins[2]) {
+                        particles.remove(j);
                         ++part2;
-                        break;
                     }
                 }
             }
         }
 
         // Print the answer
-        Library.print(part1,part2,name);
+        Library.print(part1, part2, NAME);
     }
 }

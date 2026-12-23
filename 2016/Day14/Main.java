@@ -1,14 +1,15 @@
-import com.aoc.mylibrary.Library;
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import com.aoc.mylibrary.Library;
 
 public class Main {
-    final private static String name = "Day 14: One-Time Pad";
-    public static void main(String args[]) {
+    private static final String NAME = "Day 14: One-Time Pad";
+
+    public static void main(String[] args) {
         // Take in the input
-        String input = Library.getString(args);
-        // The index at which to start
-        int index = 0;
+        String salt = Library.getString(args);
 
         // The indeces of keys
         ArrayList<Integer> indices1 = new ArrayList<>();
@@ -18,87 +19,72 @@ public class Main {
         ArrayList<int[]> repetitions2 = new ArrayList<>();
 
         // Until a break is found
-        while (indices1.size() < 64 || !repetitions1.isEmpty() || indices2.size() < 64 || !repetitions2.isEmpty()){
-            // Remove past repetitions
-            if (!repetitions1.isEmpty() && repetitions1.getFirst()[0] + 1000 < index){
-                repetitions1.remove(0);
+        for (int index = 0; indices1.size() < 64 || !repetitions1.isEmpty() || indices2.size() < 64
+                || !repetitions2.isEmpty(); ++index) {
+            // Remove expired repetitions
+            if (!repetitions1.isEmpty() && repetitions1.getFirst()[0] + 1000 < index) {
+                repetitions1.removeFirst();
             }
-            if (!repetitions2.isEmpty() && repetitions2.getFirst()[0] + 1000 < index){
-                repetitions2.remove(0);
+            if (!repetitions2.isEmpty() && repetitions2.getFirst()[0] + 1000 < index) {
+                repetitions2.removeFirst();
             }
             // The input string
-            String hash = Library.md5(input + index,true);
+            String hash = Library.md5(salt + index, true);
             String stretched = hash;
-            for (int i=0; i<2016; ++i){
+            for (int i = 0; i < 2016; ++i) {
                 // Find the hash of the string
-                stretched = Library.md5(stretched,true);
+                stretched = Library.md5(stretched, true);
             }
 
             // The first sequence of three
-            int[] sequence1 = null;
-            int[] sequence2 = null;
-            // Loop through every triplet of characters
-            for (int i=0; i<hash.length()-2; ++i){
-                char c = hash.charAt(i);
-                // If the three characters are the same
-                if (c == hash.charAt(i+1) && c == hash.charAt(i+2)){
-                    // If the hash contains a sequence of five
-                    if (i < hash.length()-4 && c == hash.charAt(i+3) && c == hash.charAt(i+4)){
-                        // Loop through every hash that has a triplet
-                        for (int j=repetitions1.size()-1; j>=0; --j){
-                            // If the triplet matches the current five sequence
-                            if (repetitions1.get(j)[1] == c){
-                                // Add it to the list of correct values
-                                indices1.add(repetitions1.remove(j)[0]);
-                            }
-                        }
-                    }
-                    // Save the first triplet sequence
-                    if (sequence1 == null && indices1.size() < 64){
-                        sequence1 = new int[] {index,c};
-                    }
+            Pattern pattern = Pattern.compile("((\\w)\\2{2})");
+            if (indices1.size() < 64) {
+                Matcher matcher = pattern.matcher(hash);
+                if (matcher.find()) {
+                    repetitions1.add(new int[] { index, matcher.group(1).charAt(0) });
                 }
+            }
+            if (indices2.size() < 64) {
+                Matcher matcher = pattern.matcher(stretched);
+                if (matcher.find()) {
+                    repetitions2.add(new int[] { index, matcher.group(1).charAt(0) });
+                }
+            }
 
-                c = stretched.charAt(i);
-                // If the three characters are the same
-                if (c == stretched.charAt(i+1) && c == stretched.charAt(i+2)){
-                    // If the hash contains a sequence of five
-                    if (i < stretched.length()-4 && c == stretched.charAt(i+3) && c == stretched.charAt(i+4)){
-                        // Loop through every hash that has a triplet
-                        for (int j=repetitions2.size()-1; j>=0; --j){
-                            // If the triplet matches the current five sequence
-                            if (repetitions2.get(j)[1] == c){
-                                // Add it to the list of correct values
-                                indices2.add(repetitions2.remove(j)[0]);
-                            }
-                        }
-                    }
-                    // Save the first triplet sequence
-                    if (sequence2 == null && indices2.size() < 64){
-                        sequence2 = new int[] {index,c};
+            // Check for sequences of five
+            pattern = Pattern.compile("((\\w)\\2{4})");
+            Matcher matcher = pattern.matcher(hash);
+            // For each sequence of five
+            while (matcher.find()) {
+                // Loop through every previous sequence of three
+                for (int i = repetitions1.size() - 2; i >= 0; --i) {
+                    // If they match characters, the previous hash was a key
+                    if (repetitions1.get(i)[1] == matcher.group(1).charAt(0)) {
+                        indices1.add(repetitions1.remove(i)[0]);
                     }
                 }
             }
-            // Add the sequence to repetitions
-            if (sequence1 != null){
-                repetitions1.add(sequence1);
+            matcher = pattern.matcher(stretched);
+            // For each sequence of five
+            while (matcher.find()) {
+                // Loop through every previous sequence of three
+                for (int i = repetitions2.size() - 2; i >= 0; --i) {
+                    // If they match characters, the previous hash was a key
+                    if (repetitions2.get(i)[1] == matcher.group(1).charAt(0)) {
+                        indices2.add(repetitions2.remove(i)[0]);
+                    }
+                }
             }
-            if (sequence2 != null){
-                repetitions2.add(sequence2);
-            }
-
-            // Increase the index
-            ++index;
         }
 
         // Sort the list
-        Collections.sort(indices1);
-        Collections.sort(indices2);
+        indices1.sort(null);
+        indices2.sort(null);
 
         int part1 = indices1.get(63);
         int part2 = indices2.get(63);
 
         // Print the 64th key
-        Library.print(part1,part2,name);
+        Library.print(part1, part2, NAME);
     }
 }

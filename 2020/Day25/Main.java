@@ -1,13 +1,11 @@
 import com.aoc.mylibrary.Library;
 
 public class Main {
-    final private static String name = "Day 25: Combo Breaker";
+    private static final String NAME = "Day 25: Combo Breaker";
 
-    public static void main(String args[]) {
+    public static void main(String[] args) {
         // Take in the input
         long[] input = Library.getLongArray(args);
-        // Part 2 doesn't require code
-        String part2 = "Pay The Deposit";
 
         // Get the two public keys
         long cardPublicKey = input[0];
@@ -30,7 +28,10 @@ public class Main {
             part1 = part1 * doorPublicKey % 20201227;
         }
 
+        // Part 2 doesn't require code
+        String part2 = "Pay The Deposit";
+
         // Print the answer
-        Library.print(part1, part2, name);
+        Library.print(part1, part2, NAME);
     }
 }

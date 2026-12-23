@@ -2,8 +2,9 @@ import com.aoc.mylibrary.IntCode;
 import com.aoc.mylibrary.Library;
 
 public class Main {
-    final private static String name = "Day 19: Tractor Beam";
-    public static void main(String args[]) {
+    private static final String NAME = "Day 19: Tractor Beam";
+
+    public static void main(String[] args) {
         // Take in the program
         String input = Library.getString(args);
 
@@ -13,20 +14,20 @@ public class Main {
         // The left bound of the beam
         int leftBound = 0;
         // Loop through every square in the first 50x50
-        for (int i=0; i<50; ++i){
-            for (int j=leftBound; j<50; ++j){
+        for (int i = 0; i < 50; ++i) {
+            for (int j = leftBound; j < 50; ++j) {
                 // Run the program
                 IntCode program = new IntCode(input);
                 program.addInput(j);
                 program.addInput(i);
-                
+
                 // If it is being pulled, add
-                if (program.run().getFirst() == 0){
-                    if (j != leftBound){
+                if (program.run().getFirst() == 0) {
+                    if (j != leftBound) {
                         break;
                     }
                     ++leftBound;
-                }else{
+                } else {
                     ++part1;
                 }
             }
@@ -39,14 +40,14 @@ public class Main {
         int y = 0;
 
         // Continue until a square is found
-        while (true){
+        while (true) {
             // Continue until the top right corner is in the beam
-            while (true){
+            while (true) {
                 // Run the program with the coordinates
                 IntCode program = new IntCode(input);
                 program.addInput(x);
                 program.addInput(y);
-                if (program.run().getFirst() == 1){
+                if (program.run().getFirst() == 1) {
                     break;
                 }
                 ++y;
@@ -54,11 +55,11 @@ public class Main {
 
             // Check the coordinate at the bottom left of the 100x100 square
             IntCode program = new IntCode(input);
-            program.addInput(x-99);
-            program.addInput(y+99);
-            if (program.run().get(0) == 1){
+            program.addInput(x - 99L);
+            program.addInput(y + 99L);
+            if (program.run().get(0) == 1) {
                 // Print the answer
-                part2 = (x-99) * 10000 + y;
+                part2 = (x - 99) * 10000 + y;
                 break;
             }
 
@@ -67,6 +68,6 @@ public class Main {
         }
 
         // Print the answer
-        Library.print(part1,part2,name);
+        Library.print(part1, part2, NAME);
     }
 }

@@ -4,7 +4,7 @@ import java.util.Scanner;
 import com.aoc.mylibrary.Library;
 
 public class Main {
-    final private static String name = "Day 13: Shuttle Search";
+    private static final String NAME = "Day 13: Shuttle Search";
 
     public static void main(String[] args) {
         Scanner sc = Library.getScanner(args);
@@ -52,6 +52,6 @@ public class Main {
         }
 
         // Print the answer
-        Library.print(part1, part2, name);
+        Library.print(part1, part2, NAME);
     }
 }

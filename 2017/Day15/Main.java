@@ -1,59 +1,59 @@
 import com.aoc.mylibrary.Library;
-import java.util.Scanner;
 
 public class Main {
-    final private static String name = "Day 15: Dueling Generators";
-    public static void main(String args[]) {
-        Scanner sc = Library.getScanner(args);
+    private static final String NAME = "Day 15: Dueling Generators";
 
-        // Take in the two initial values
-        long A = Integer.parseInt(sc.nextLine().split(" ")[4]);
-        long B = Integer.parseInt(sc.nextLine().split(" ")[4]);
+    public static void main(String[] args) {
+        // Take in the initial generator values
+        int[] generators = Library.getIntArray(args);
+        long aInitial = generators[0];
+        long bInitial = generators[1];
+
         // The number of matches
         int part1 = 0;
         int part2 = 0;
-        
+
         // Duplicate the initial values
-        long a = A;
-        long b = B;
-        
-        // Compare loop matches
-        for (int i=0; i<40000000; ++i){
+        long a = aInitial;
+        long b = bInitial;
+
+        // Part 1 finds the number of matches in 40 million comparisons
+        for (int i = 0; i < 40000000; ++i) {
             // Generate the next number
-            a = a*16807 % 2147483647;
-            b = b*48271 % 2147483647;
+            a = a * 16807L % 2147483647;
+            b = b * 48271L % 2147483647;
 
             // If the last 16 digits match, increment the total
-            if (a % 65536 == b % 65536){
+            if (a % 65536 == b % 65536) {
                 ++part1;
             }
         }
 
         // Reset the values
-        a = A;
-        b = B;
+        a = aInitial;
+        b = bInitial;
 
-        // Compare with criteria
-        for (int i=0; i<5000000; ++i){
+        // Part 2 finds the number of filtered matches in 5 million comparisons
+        for (int i = 0; i < 5000000; ++i) {
             // Generate the next number
-            a = a*16807 % 2147483647;
-            b = b*48271 % 2147483647;
+            a = a * 16807 % 2147483647;
+            b = b * 48271 % 2147483647;
 
             // Ensure the values match the criteria
-            while (a % 4 != 0){
-                a = a*16807 % 2147483647;
+            while (a % 4 != 0) {
+                a = a * 16807 % 2147483647;
             }
-            while (b % 8 != 0){
-                b = b*48271 % 2147483647;
+            while (b % 8 != 0) {
+                b = b * 48271 % 2147483647;
             }
 
             // If the last 16 digits match, increment the total
-            if (a % 65536 == b % 65536){
+            if (a % 65536 == b % 65536) {
                 ++part2;
             }
         }
 
         // Print the answer
-        Library.print(part1,part2,name);
+        Library.print(part1, part2, NAME);
     }
 }

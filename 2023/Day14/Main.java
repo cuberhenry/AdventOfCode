@@ -1,9 +1,11 @@
-import com.aoc.mylibrary.Library;
 import java.util.HashMap;
 
+import com.aoc.mylibrary.Library;
+
 public class Main {
-    final private static String name = "Day 14: Parabolic Reflector Dish";
-    public static void main(String args[]) {
+    private static final String NAME = "Day 14: Parabolic Reflector Dish";
+
+    public static void main(String[] args) {
         // The map of rocks
         char[][] map = Library.getCharMatrix(args);
 
@@ -12,26 +14,26 @@ public class Main {
         long part2 = 0;
 
         // The list of previous situations
-        HashMap<String,Integer> history = new HashMap<>();
+        HashMap<String, Integer> history = new HashMap<>();
 
         // Whether the loop has been found
         boolean loopFound = false;
         // Perform 1 billion cycles
-        for (int i=0; i<1000000000; ++i){
+        for (int i = 0; i < 1000000000; ++i) {
             // Tilt North
             // Loop through every column
-            for (int j=0; j<map[0].length; ++j){
+            for (int j = 0; j < map[0].length; ++j) {
                 // The first open space for a rock to roll into
                 int topRock = 0;
                 // Loop through every row
-                for (int k=0; k<map.length; ++k){
+                for (int k = 0; k < map.length; ++k) {
                     // Depending on which rock
-                    if (map[k][j] == '#'){
+                    if (map[k][j] == '#') {
                         // Cube rocks stop round rocks
-                        topRock = k+1;
-                    }else if (map[k][j] == 'O'){
+                        topRock = k + 1;
+                    } else if (map[k][j] == 'O') {
                         // If the rock isn't already in position
-                        if (topRock != k){
+                        if (topRock != k) {
                             // Move the rock up
                             map[topRock][j] = 'O';
                             map[k][j] = '.';
@@ -41,33 +43,33 @@ public class Main {
                     }
                 }
             }
-            if (i == 0){
+            if (i == 0) {
                 // Loop through every row
-                for (int j=0; j<map.length; ++j){
+                for (int j = 0; j < map.length; ++j) {
                     // Loop through every column
-                    for (int k=0; k<map[0].length; ++k){
+                    for (int k = 0; k < map[0].length; ++k) {
                         // If the rock is round
-                        if (map[j][k] == 'O'){
+                        if (map[j][k] == 'O') {
                             // Add to the total load
-                            part1 += map.length-j;
+                            part1 += map.length - j;
                         }
                     }
                 }
             }
             // Tilt West
             // Loop through every row
-            for (int j=0; j<map.length; ++j){
+            for (int j = 0; j < map.length; ++j) {
                 // The first open space for a rock to roll into
                 int topRock = 0;
                 // Loop through every column
-                for (int k=0; k<map[0].length; ++k){
+                for (int k = 0; k < map[0].length; ++k) {
                     // Depending on which rock
-                    if (map[j][k] == '#'){
+                    if (map[j][k] == '#') {
                         // Cube rocks stop round rocks
-                        topRock = k+1;
-                    }else if (map[j][k] == 'O'){
+                        topRock = k + 1;
+                    } else if (map[j][k] == 'O') {
                         // If the rock isn't already in position
-                        if (topRock != k){
+                        if (topRock != k) {
                             // Move the rock left
                             map[j][topRock] = 'O';
                             map[j][k] = '.';
@@ -79,18 +81,18 @@ public class Main {
             }
             // Tilt South
             // Loop through every column
-            for (int j=0; j<map[0].length; ++j){
+            for (int j = 0; j < map[0].length; ++j) {
                 // The first open space for a rock to roll into
-                int topRock = map.length-1;
+                int topRock = map.length - 1;
                 // Loop through every row
-                for (int k=map.length-1; k>=0; --k){
+                for (int k = map.length - 1; k >= 0; --k) {
                     // Depending on which rock
-                    if (map[k][j] == '#'){
+                    if (map[k][j] == '#') {
                         // Cube rocks stop round rocks
-                        topRock = k-1;
-                    }else if (map[k][j] == 'O'){
+                        topRock = k - 1;
+                    } else if (map[k][j] == 'O') {
                         // If the rock isn't already in position
-                        if (topRock != k){
+                        if (topRock != k) {
                             // Move the rock down
                             map[topRock][j] = 'O';
                             map[k][j] = '.';
@@ -102,18 +104,18 @@ public class Main {
             }
             // Tilt East
             // Loop through every row
-            for (int j=0; j<map.length; ++j){
+            for (int j = 0; j < map.length; ++j) {
                 // The first open space for a rock to roll into
-                int topRock = map.length-1;
+                int topRock = map.length - 1;
                 // Loop through every column
-                for (int k=map.length-1; k>=0; --k){
+                for (int k = map.length - 1; k >= 0; --k) {
                     // Depending on which rock
-                    if (map[j][k] == '#'){
+                    if (map[j][k] == '#') {
                         // Cube rocks stop round rocks
-                        topRock = k-1;
-                    }else if (map[j][k] == 'O'){
+                        topRock = k - 1;
+                    } else if (map[j][k] == 'O') {
                         // If the rock isn't already in position
-                        if (topRock != k){
+                        if (topRock != k) {
                             // Move the rock right
                             map[j][topRock] = 'O';
                             map[j][k] = '.';
@@ -125,33 +127,34 @@ public class Main {
             }
 
             // As long as the loop hasn't been found
-            if (!loopFound){
+            if (!loopFound) {
                 // If there's a repeated situation
-                if (history.containsKey(Library.toString(map))){
+                if (history.containsKey(Library.toString(map))) {
                     // Set i to the highest iteration of the loop that's still less than a billion
-                    i = 999999999 - (999999999 - i) % (history.size() - history.get(Library.toString(map)));
+                    i = 999999999 - (999999999 - i)
+                            % (history.size() - history.get(Library.toString(map)));
                     // The loop has been found
                     loopFound = true;
-                }else{
+                } else {
                     // Add the situation to the history
-                    history.put(Library.toString(map),i);
+                    history.put(Library.toString(map), i);
                 }
             }
         }
 
         // Loop through every row
-        for (int i=0; i<map.length; ++i){
+        for (int i = 0; i < map.length; ++i) {
             // Loop through every column
-            for (int j=0; j<map[0].length; ++j){
+            for (int j = 0; j < map[0].length; ++j) {
                 // If the rock is round
-                if (map[i][j] == 'O'){
+                if (map[i][j] == 'O') {
                     // Add to the total load
-                    part2 += map.length-i;
+                    part2 += map.length - i;
                 }
             }
         }
 
         // Print the answer
-        Library.print(part1,part2,name);
+        Library.print(part1, part2, NAME);
     }
 }

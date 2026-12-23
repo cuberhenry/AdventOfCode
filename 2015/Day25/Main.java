@@ -1,17 +1,15 @@
 import com.aoc.mylibrary.Library;
-import java.util.Scanner;
 
 public class Main {
-    final private static String name = "Day 25: Let It Snow";
-    public static void main(String args[]) {
-        Scanner sc = Library.getScanner(args);
+    private static final String NAME = "Day 25: Let It Snow";
 
-        // Get the input
-        String[] line = sc.nextLine().split("[.]  |[.]|, | ");
+    public static void main(String[] args) {
+        // Take in the input
+        int[] input = Library.getIntArray(args);
         // Grab the row
-        int row = Integer.parseInt(line[15]);
+        int row = input[0];
         // Grab the column
-        int column = Integer.parseInt(line[17]);
+        int column = input[1];
         // Change it so each row has row number of values
         row += column - 1;
 
@@ -19,13 +17,13 @@ public class Main {
         long part1 = 20151125;
 
         // Loop through every following position up to row column
-        for (int i=2; i<=row; ++i){
-            for (int j=1; j<=i; ++j){
+        for (int i = 2; i <= row; ++i) {
+            for (int j = 1; j <= i; ++j) {
                 // Calculate next number
                 part1 *= 252533;
                 part1 %= 33554393;
                 // If this is the number we're looking for, stop
-                if (i == row && j == column){
+                if (i == row && j == column) {
                     break;
                 }
             }
@@ -35,6 +33,6 @@ public class Main {
         String part2 = "Start the Weather Machine";
 
         // Print the answer
-        Library.print(part1,part2,name);
+        Library.print(part1, part2, NAME);
     }
 }

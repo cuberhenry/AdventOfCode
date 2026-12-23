@@ -1,106 +1,117 @@
-import com.aoc.mylibrary.Library;
-import java.util.Scanner;
 import java.util.ArrayList;
-import java.util.Stack;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.PriorityQueue;
+
+import com.aoc.mylibrary.AStarNode;
+import com.aoc.mylibrary.Library;
 
 public class Main {
-    final private static String name = "Day 13: Knights of the Dinner Table";
-    public static void main(String args[]) {
-        Scanner sc = Library.getScanner(args);
+    private static final String NAME = "Day 13: Knights of the Dinner Table";
 
-        // All of the lines of input
-        ArrayList<String[]> input = new ArrayList<>();
-        // The names of all the people
-        ArrayList<String> people = new ArrayList<>();
+    private static class SeatingChart extends AStarNode {
+        /**
+         * A happiness graph between all pairs of attendees.
+         */
+        private static int[][] happiness;
+        /**
+         * A list of all indeces of seated attendees.
+         */
+        private final List<Integer> seated;
 
-        // Take in all the input
-        while (sc.hasNext()){
-            // Split the next line
-            String[] line = sc.nextLine().split(" ");
-            // Add the person if they don't exist yet
-            if (!people.contains(line[0])){
-                people.add(line[0]);
-            }
-            // Add the line to input
-            input.add(new String[] {line[0],
-                                    line[10].substring(0,line[10].length()-1),
-                                    (line[2].equals("lose") ? "-" : "") + line[3]});
-        }
-        
-        // Create the happiness matrix
-        int[][] happiness = Library.distMap(people,input,false);
-        // Find the maximum happiness value
-        int max = 0;
-        for (int[] happy : happiness){
-            for (int h : happy){
-                max = Math.max(h,max);
-            }
+        /**
+         * A constructor of one of the first nodes consisting only of the first attendee.
+         * 
+         * @param initial the attendee to start the chart at
+         */
+        public SeatingChart(int initial) {
+            super(0);
+            seated = new ArrayList<>();
+            seated.add(initial);
         }
 
-        // Find the max happiness
-        int part1 = solve(people,happiness,max);
-        // Add yourself to the table
-        people.add("you");
-        // Recreate the dist map
-        happiness = Library.distMap(people,input,false);
-        // Fine the new max happiness
-        int part2 = solve(people,happiness,max);
+        /**
+         * A constructor of a node one attendee after a previous node
+         * 
+         * @param previous the node one attendee behind this one
+         * @param next     the next attendee to seat for this node
+         */
+        public SeatingChart(SeatingChart previous, int next) {
+            super(previous.g() + happiness[previous.seated.getLast()][next]
+                    + happiness[next][previous.seated.getLast()]
+                    + (previous.seated.size() + 1 == happiness.length
+                            ? (happiness[0][next] + happiness[next][0])
+                            : 0));
+            this.seated = new ArrayList<>(previous.seated);
+            this.seated.add(next);
+        }
 
-        // Print the answer
-        Library.print(part1,part2,name);
+        @Override
+        public long calculateH() {
+            return 1000L * (happiness.length - seated.size());
+        }
+
+        @Override
+        public HashSet<AStarNode> neighbors() {
+            HashSet<AStarNode> neighbors = new HashSet<>();
+            for (int i = 0; i < happiness.length; ++i) {
+                if (!seated.contains(i)) {
+                    neighbors.add(new SeatingChart(this, i));
+                }
+            }
+            return neighbors;
+        }
+
+        @Override
+        public int hashCode() {
+            return seated.hashCode();
+        }
+
+        @Override
+        public boolean equals(Object object) {
+            return object instanceof SeatingChart sc && seated.equals(sc.seated);
+        }
     }
 
-    private static int solve(ArrayList<String> people, int[][] happiness, int max){
-        // The answer to the problem
-        int best = 0;
-        // The list of possible arrangements
-        Stack<String> states = new Stack<>();
-        // Because it's a circle, it arbitrarily starts with person 0
-        states.add("0 "+people.getFirst());
-        // Continue until all arrangements have been checked
-        while (!states.isEmpty()){
-            // Grab the current line
-            String line = states.pop();
-            // Split it
-            String[] currState = line.split(" ");
-            // Grab the current happiness value
-            int happy = Integer.parseInt(currState[0]);
+    public static void main(String[] args) {
+        // Take in the input
+        String[][] input = Library.getStringMatrix(args);
 
-            // Prune states whose happiness values can't ever beat the best
-            if (happy + (people.size()-currState.length+2)*2*max <= best){
-                continue;
-            }
+        // The names of all the people
+        HashSet<String> peopleSet = new HashSet<>();
+        // The change in happiness for each pair
+        String[][] pairHappiness = new String[input.length][3];
 
-            // If all people have been added
-            if (currState.length-1 == people.size()){
-                // Add the final happiness values for the first and last person
-                happy += happiness[people.indexOf(currState[1])][people.indexOf(currState[currState.length-1])];
-                happy += happiness[people.indexOf(currState[currState.length-1])][people.indexOf(currState[1])];
-                // If it's a new best, save it
-                if (happy > best){
-                    best = happy;
-                }
-                // Don't branch anymore
-                continue;
-            }
-
-            // For every person except the first
-            for (int i=1; i<people.size(); ++i){
-                // If they don't have a spot at the table yet
-                if (!line.contains(people.get(i))){
-                    // The happiness value for the new state
-                    int newHappy = happy;
-                    // Add the bidirectional values
-                    newHappy += happiness[people.indexOf(currState[1])][i];
-                    newHappy += happiness[i][people.indexOf(currState[1])];
-                    // Create a new state
-                    String newState = newHappy + " " + people.get(i) + line.substring(line.indexOf(' '));
-                    // Add the arrangement to states
-                    states.push(newState);
-                }
-            }
+        // For each line of input
+        for (int i = 0; i < input.length; ++i) {
+            String[] line = input[i];
+            // Add the person if they don't exist yet
+            peopleSet.add(line[0]);
+            // Add the line to input
+            pairHappiness[i][0] = line[0];
+            pairHappiness[i][1] = line[10].substring(0, line[10].length() - 1);
+            pairHappiness[i][2] = (line[2].equals("lose") ? "-" : "") + line[3];
         }
+        ArrayList<String> people = new ArrayList<>(peopleSet);
 
-        return best;
+        // Part 1 finds the maximum happiness after seating everyone at the table
+        SeatingChart.happiness = Library.distMap(people, pairHappiness, false);
+        PriorityQueue<AStarNode> queue = new PriorityQueue<>(Comparator.reverseOrder());
+        queue.add(new SeatingChart(0));
+        // Find the max happiness
+        int part1 = (int) Library.aStar(queue);
+
+        // Part 2 adds yourself to the table
+        people.add("you");
+        // Recreate the dist map
+        SeatingChart.happiness = Library.distMap(people, pairHappiness, false);
+        queue.clear();
+        queue.add(new SeatingChart(0));
+        // Find the new max happiness
+        int part2 = (int) Library.aStar(queue);
+
+        // Print the answer
+        Library.print(part1, part2, NAME);
     }
 }

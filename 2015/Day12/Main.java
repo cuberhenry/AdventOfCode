@@ -1,58 +1,48 @@
+import com.aoc.mylibrary.JsonObject;
 import com.aoc.mylibrary.Library;
-import java.util.Scanner;
-import java.util.Stack;
 
 public class Main {
-    final private static String name = "Day 12: JSAbacusFramework.io";
-    public static void main(String args[]) {
-        Scanner sc = Library.getScanner(args);
+    private static final String NAME = "Day 12: JSAbacusFramework.io";
+
+    public static void main(String[] args) {
+        JsonObject object = Library.getJsonObject(args);
 
         // The sum of all numbers
-        int part1 = 0;
-        int part2 = 0;
-
-        // Loop through every line of input
-        while (sc.hasNext()){
-            // Take in the next input line
-            String line = sc.nextLine();
-            // The depth
-            Stack<Integer> stack = new Stack<>();
-            int redDepth = Integer.MAX_VALUE;
-
-            // Loop through every character in the input
-            for (int i=0; i<line.length(); ++i){
-                // Save the current index
-                int start = i;
-                // Continue until the end of the number is found
-                while (Character.isDigit(line.charAt(i)) || line.charAt(i) == '-'){
-                    ++i;
-                }
-                // If at least one digit has been found, add the number to the total
-                if (start != i){
-                    int num = Integer.parseInt(line.substring(start,i));
-                    part1 += num;
-
-                    if (redDepth > stack.size()){
-                        part2 += num;
-                    }
-
-                    --i;
-                }else if (redDepth > stack.size() && i < line.length() - 5 && line.substring(i,i+6).equals(":\"red\"")){
-                    redDepth = stack.size();
-                    part2 = 0;
-                }else if (line.charAt(i) == '{' || line.charAt(i) == '['){
-                    stack.push(part2);
-                    part2 = 0;
-                }else if (line.charAt(i) == '}' || line.charAt(i) == ']'){
-                    part2 += stack.pop();
-                    if (stack.size() < redDepth){
-                        redDepth = Integer.MAX_VALUE;
-                    }
-                }
-            }
-        }
+        int part1 = sum(object, false);
+        int part2 = sum(object, true);
 
         // Print the answer
-        Library.print(part1,part2,name);
+        Library.print(part1, part2, NAME);
+    }
+
+    /**
+     * Finds the sum of all numbers within the JSON object
+     * 
+     * @param object    the JSON object to find the sum of all numbers inside
+     * @param ignoreRed whether any object with an attribute of value red should be ignored
+     * @return the sum of the numbers in the JSON object
+     */
+    private static int sum(JsonObject object, boolean ignoreRed) {
+        return switch (object.getType()) {
+            case OBJECT -> {
+                if (ignoreRed && object.containsValue("red")) {
+                    yield 0;
+                }
+                int sum = 0;
+                for (String key : object.keySet()) {
+                    sum += sum(object.get(key), ignoreRed);
+                }
+                yield sum;
+            }
+            case LIST -> {
+                int sum = 0;
+                for (JsonObject listItem : object) {
+                    sum += sum(listItem, ignoreRed);
+                }
+                yield sum;
+            }
+            case FLOAT -> (int) object.getFloat();
+            default -> 0;
+        };
     }
 }

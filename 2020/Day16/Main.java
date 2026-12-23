@@ -4,7 +4,7 @@ import java.util.Scanner;
 import com.aoc.mylibrary.Library;
 
 public class Main {
-    final private static String name = "Day 16: Ticket Translation";
+    private static final String NAME = "Day 16: Ticket Translation";
 
     public static void main(String[] args) {
         Scanner sc = Library.getScanner(args);
@@ -29,7 +29,7 @@ public class Main {
             fields.add(field);
 
             // Add the new field name as a possibility to every index
-            if (possibilities.size() == 0) {
+            if (possibilities.isEmpty()) {
                 possibilities.add(new ArrayList<>());
                 possibilities.get(0).add(field);
             } else {
@@ -125,6 +125,6 @@ public class Main {
         }
 
         // Print the answer
-        Library.print(part1, part2, name);
+        Library.print(part1, part2, NAME);
     }
 }

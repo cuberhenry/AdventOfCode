@@ -3,6 +3,8 @@ package com.aoc.mylibrary;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
+import java.util.Map.Entry;
 
 /**
  * A solver for a system of linear equations using Gauss-Jordan Elimination.
@@ -15,7 +17,7 @@ public class GaussianElimination {
         /**
          * A map of variable names to their coefficients in the equation.
          */
-        private HashMap<String, Double> coefficients;
+        private final Map<String, Double> coefficients;
         /**
          * The constant term of the equation.
          */
@@ -27,9 +29,33 @@ public class GaussianElimination {
          * @param coefficients a map of variable names to their coefficients in the equation
          * @param constant     the constant term of the equation
          */
-        public Equation(HashMap<String, Double> coefficients, double constant) {
+        public Equation(Map<String, Double> coefficients, double constant) {
             this.coefficients = coefficients;
             this.constant = constant;
+        }
+
+        @Override
+        public String toString() {
+            StringBuilder str = new StringBuilder();
+
+            for (Entry<String, Double> entry : coefficients.entrySet()) {
+                if (Math.abs(entry.getValue()) < EPSILON) {
+                    continue;
+                }
+                if (entry.getValue() > 0) {
+                    str.append("+ ");
+                } else {
+                    str.append("- ");
+                }
+                str.append(Math.abs(entry.getValue()));
+                str.append(" * ");
+                str.append(entry.getKey());
+                str.append(" ");
+            }
+            str.append("= ");
+            str.append(constant);
+
+            return str.toString();
         }
     }
 
@@ -42,11 +68,11 @@ public class GaussianElimination {
     /**
      * A set of all variable names present in the system of equations.
      */
-    private HashSet<String> variables = new HashSet<>();
+    private final HashSet<String> variables = new HashSet<>();
     /**
      * A list of equations representing the system of linear equations.
      */
-    private ArrayList<Equation> rows = new ArrayList<>();
+    private final ArrayList<Equation> rows = new ArrayList<>();
     /**
      * A flag indicating whether the system of equations has been solved.
      */
@@ -58,7 +84,7 @@ public class GaussianElimination {
      * @param coefficients a map of variables names to their coefficients in the equation
      * @param constant     the constant term of the equation
      */
-    public void addEquation(HashMap<String, Double> coefficients, double constant) {
+    public void addEquation(Map<String, Double> coefficients, double constant) {
         // The system has no longer been solved
         solved = false;
         // Add any new variables
@@ -84,19 +110,19 @@ public class GaussianElimination {
             // If this equation has the target variable with a coefficient of 1
             if (Math.abs(row.coefficients.getOrDefault(target, 0.0) - 1.0) <= EPSILON) {
                 // Whether this is the equation representing the value of the target
-                boolean solved = true;
+                boolean isVariable = true;
                 // Loop through each variable
                 for (String variable : row.coefficients.keySet()) {
                     // If any other variable exists with a non-zero coefficient
                     if (!variable.equals(target)
                             && Math.abs(row.coefficients.get(variable)) > EPSILON) {
                         // This equation doesn't solve for variable
-                        solved = false;
+                        isVariable = false;
                         break;
                     }
                 }
                 // Return the result
-                if (solved) {
+                if (isVariable) {
                     return row.constant;
                 }
             }
@@ -150,7 +176,7 @@ public class GaussianElimination {
                     continue;
                 }
 
-                HashMap<String, Double> coefficients = rows.get(j).coefficients;
+                Map<String, Double> coefficients = rows.get(j).coefficients;
                 double factor = coefficients.getOrDefault(variable, 0.0);
                 // Skip equations where the coefficient for this variable is already 0
                 if (Math.abs(factor) <= EPSILON) {

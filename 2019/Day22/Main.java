@@ -3,8 +3,9 @@ import java.math.BigInteger;
 import com.aoc.mylibrary.Library;
 
 public class Main {
-    final private static String name = "Day 22: Slam Shuffle";
-    public static void main(String args[]) {
+    private static final String NAME = "Day 22: Slam Shuffle";
+
+    public static void main(String[] args) {
         String[][] shuffle = Library.getStringMatrix(args);
 
         // The answer to the problem
@@ -21,30 +22,32 @@ public class Main {
 
         // Part 1 finds the position of card 2019
         // Continue through each suffle instruction
-        for (String[] line : shuffle){
-            if (line[1].equals("into")){
+        for (String[] line : shuffle) {
+            if (line[1].equals("into")) {
                 // Reverse the deck after the first card
                 increment = deckSize - increment;
                 // Move the top card to the bottom
                 offset = (offset + increment) % deckSize;
-            }else if (line[0].charAt(0) == 'c'){
+            } else if (line[0].charAt(0) == 'c') {
                 // Get the card at position c
                 offset = (Integer.parseInt(line[1]) * increment + offset) % deckSize;
                 // Make sure the offset is positive
-                if (offset < 0){
+                if (offset < 0) {
                     offset += deckSize;
                 }
-            }else{
+            } else {
                 int num = Integer.parseInt(line[3]);
                 // Multiply the two increments together
-                increment = (new BigInteger(""+increment).multiply(new BigInteger(""+modInverse(num,deckSize))).mod(new BigInteger(""+deckSize))).longValue();
+                increment = (new BigInteger("" + increment)
+                        .multiply(new BigInteger("" + modInverse(num, deckSize)))
+                        .mod(new BigInteger("" + deckSize))).longValue();
             }
         }
 
         // Loop through each position
-        for (int i=0; i<deckSize; ++i){
+        for (int i = 0; i < deckSize; ++i) {
             // If the card there is 2019
-            if ((offset + increment * i) % deckSize == 2019){
+            if ((offset + increment * i) % deckSize == 2019) {
                 // Print the answer
                 part1 = i;
                 break;
@@ -59,52 +62,54 @@ public class Main {
         long shuffles = 101741582076661L;
 
         // Continue through each suffle instruction
-        for (String[] line : shuffle){
-            if (line[1].equals("into")){
+        for (String[] line : shuffle) {
+            if (line[1].equals("into")) {
                 // Reverse the deck after the first card
                 increment = deckSize - increment;
                 // Move the top card to the bottom
                 offset = (offset + increment) % deckSize;
-            }else if (line[0].charAt(0) == 'c'){
+            } else if (line[0].charAt(0) == 'c') {
                 // Get the card at position c
                 offset = (Integer.parseInt(line[1]) * increment + offset) % deckSize;
                 // Make sure the offset is positive
-                if (offset < 0){
+                if (offset < 0) {
                     offset += deckSize;
                 }
-            }else{
+            } else {
                 int num = Integer.parseInt(line[3]);
                 // Multiply the two increments together
-                increment = (new BigInteger(""+increment).multiply(new BigInteger(""+modInverse(num,deckSize))).mod(new BigInteger(""+deckSize))).longValue();
+                increment = (new BigInteger("" + increment)
+                        .multiply(new BigInteger("" + modInverse(num, deckSize)))
+                        .mod(new BigInteger("" + deckSize))).longValue();
             }
         }
 
         // Calculate the new offset and increment
-        offset = geometricSum(offset,increment,shuffles,deckSize);
-        increment = modExponent(increment,shuffles,deckSize);
+        offset = geometricSum(offset, increment, shuffles, deckSize);
+        increment = modExponent(increment, shuffles, deckSize);
         // Print the answer
         part2 = (offset + increment * 2020) % deckSize;
 
         // Print the answer
-        Library.print(part1,part2,name);
+        Library.print(part1, part2, NAME);
     }
 
     // A quick method to return the modular inverse assuming a and b are coprime
-    private static long modInverse(long a, long b){
-        return a == 1 ? 1 : ((a - modInverse(b%a,a)) * b + 1) / a;
+    private static long modInverse(long a, long b) {
+        return a == 1 ? 1 : ((a - modInverse(b % a, a)) * b + 1) / a;
     }
 
     // A wrapper of BigInteger.modPow() for longs
-    private static long modExponent(long base, long exponent, long mod){
+    private static long modExponent(long base, long exponent, long mod) {
         BigInteger b = new BigInteger("" + base);
         BigInteger e = new BigInteger("" + exponent);
         BigInteger m = new BigInteger("" + mod);
 
-        return b.modPow(e,m).longValue();
+        return b.modPow(e, m).longValue();
     }
 
     // Calculates a massive geometric sum
-    private static long geometricSum(long coefficient, long base, long exponent, long mod){
+    private static long geometricSum(long coefficient, long base, long exponent, long mod) {
         // Turn the values into BigIntegers
         BigInteger c = new BigInteger("" + coefficient);
         BigInteger b = new BigInteger("" + base);
@@ -112,7 +117,7 @@ public class Main {
         BigInteger m = new BigInteger("" + mod);
 
         // Get the top and bottom
-        BigInteger numerator = c.multiply(b.modPow(e,m).subtract(BigInteger.ONE)).mod(m);
+        BigInteger numerator = c.multiply(b.modPow(e, m).subtract(BigInteger.ONE)).mod(m);
         BigInteger denominator = b.subtract(BigInteger.ONE).mod(m).modInverse(m);
 
         // Return the result

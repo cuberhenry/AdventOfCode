@@ -1,11 +1,14 @@
-import com.aoc.mylibrary.Library;
-import java.util.Scanner;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.Scanner;
+
+import com.aoc.mylibrary.Library;
 
 public class Main {
-    final private static String name = "Day 21: Chronal Conversion";
-    public static void main(String args[]) {
+    private static final String NAME = "Day 21: Chronal Conversion";
+
+    public static void main(String[] args) {
+        // Get a scanner over the input
         Scanner sc = Library.getScanner(args);
 
         // The program to be executed
@@ -13,7 +16,7 @@ public class Main {
         // The instruction pointer
         int ip = Integer.parseInt(sc.nextLine().split(" ")[1]);
         // Take in all the instructions
-        while (sc.hasNext()){
+        while (sc.hasNext()) {
             program.add(sc.nextLine().split(" "));
         }
 
@@ -30,21 +33,21 @@ public class Main {
         int part2 = 0;
 
         // Take in every line of the program
-        while (regs[ip] < program.size()){
+        while (regs[ip] < program.size()) {
             // Take in the operation as ints
             String[] split = program.get(regs[ip]);
             int[] opp = new int[4];
-            for (int i=1; i<4; ++i){
+            for (int i = 1; i < 4; ++i) {
                 opp[i] = Integer.parseInt(split[i]);
             }
 
             // The only line that uses register 0, to decide whether to quit
-            if (regs[ip] == 28){
-                if (part1 == 0){
+            if (regs[ip] == 28) {
+                if (part1 == 0) {
                     part1 = regs[reg];
                 }
 
-                if (history.contains(regs[reg])){
+                if (history.contains(regs[reg])) {
                     break;
                 }
                 history.add(regs[reg]);
@@ -54,7 +57,7 @@ public class Main {
             // Perform the given operation
             // O A B C
             // x represents a value rather than a register
-            switch(split[0]){
+            switch (split[0]) {
                 // C <- A + B
                 case "addr" -> regs[opp[3]] = regs[opp[1]] + regs[opp[2]];
                 // C <- A + x
@@ -94,6 +97,6 @@ public class Main {
         }
 
         // Print the answer
-        Library.print(part1,part2,name);
+        Library.print(part1, part2, NAME);
     }
 }

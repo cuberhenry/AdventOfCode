@@ -1,32 +1,34 @@
+import java.util.ArrayDeque;
+
 import com.aoc.mylibrary.Library;
-import java.util.LinkedList;
 
 public class Main {
-    final private static String name = "Day 17: Two Steps Forward";
-    public static void main(String args[]) {
+    private static final String NAME = "Day 17: Two Steps Forward";
+
+    public static void main(String[] args) {
         // The password for the hashes
         String password = Library.getString(args);
+        // An object representing the current coordinates and the path
+        record State(int x, int y, String path) {}
         // Breadth first search
-        LinkedList<int[]> coordinates = new LinkedList<>();
-        LinkedList<String> queue = new LinkedList<>();
+        ArrayDeque<State> queue = new ArrayDeque<>();
         // Add the first state
-        coordinates.add(new int[] {0,0});
-        queue.add("");
+        queue.add(new State(0, 0, ""));
         // The current longest path
         String part1 = "";
         int part2 = 0;
 
         // Continue until every path has been searched
-        while (!queue.isEmpty()){
+        while (!queue.isEmpty()) {
             // Grab the current state
-            String path = queue.remove();
-            int[] position = coordinates.remove();
-            int x = position[0];
-            int y = position[1];
+            State state = queue.remove();
+            String path = state.path();
+            int x = state.x();
+            int y = state.y();
 
             // If the vault has been reached
-            if (x == 3 && y == 3){
-                if (part1.isBlank()){
+            if (x == 3 && y == 3) {
+                if (part1.isBlank()) {
                     part1 = path;
                 }
                 part2 = path.length();
@@ -35,34 +37,30 @@ public class Main {
             }
 
             // Take the current hash string
-            String hash = Library.md5(password + path,true);
+            String hash = Library.md5(password + path, true);
 
             // If there is a door up and it's unlocked
-            if (hash.charAt(0) > 'a' && y > 0){
-                coordinates.add(new int[] {x,y-1});
-                queue.add(path + "U");
-            }
-
-            // If there is a door down and it's unlocked
-            if (hash.charAt(1) > 'a' && y < 3){
-                coordinates.add(new int[] {x,y+1});
-                queue.add(path + "D");
-            }
-
-            // If there is a door left and it's unlocked
-            if (hash.charAt(2) > 'a' && x > 0){
-                coordinates.add(new int[] {x-1,y});
-                queue.add(path + "L");
+            if (hash.charAt(0) > 'a' && y > 0) {
+                queue.add(new State(x, y - 1, path + "U"));
             }
 
             // If there is a door right and it's unlocked
-            if (hash.charAt(3) > 'a' && x < 3){
-                coordinates.add(new int[] {x+1,y});
-                queue.add(path + "R");
+            if (hash.charAt(3) > 'a' && x < 3) {
+                queue.add(new State(x + 1, y, path + "R"));
+            }
+
+            // If there is a door down and it's unlocked
+            if (hash.charAt(1) > 'a' && y < 3) {
+                queue.add(new State(x, y + 1, path + "D"));
+            }
+
+            // If there is a door left and it's unlocked
+            if (hash.charAt(2) > 'a' && x > 0) {
+                queue.add(new State(x - 1, y, path + "L"));
             }
         }
 
         // Print the length of the longest path
-        Library.print(part1,part2,name);
+        Library.print(part1, part2, NAME);
     }
 }

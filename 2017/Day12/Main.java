@@ -1,30 +1,30 @@
-import com.aoc.mylibrary.Library;
 import com.aoc.mylibrary.DisjointSet;
-import java.util.Scanner;
+import com.aoc.mylibrary.Library;
 
 public class Main {
-    final private static String name = "Day 12: Digital Plumber";
-    public static void main(String args[]) {
-        Scanner sc = Library.getScanner(args);
-        
+    private static final String NAME = "Day 12: Digital Plumber";
+
+    public static void main(String[] args) {
+        // Take in the input
+        int[][] input = Library.getIntMatrix(args);
+
         // All of the house numbers with their corresponding pipes
         DisjointSet<Integer> pipes = new DisjointSet<>();
-        while (sc.hasNext()){
-            // Take in the house line
-            String[] house = sc.nextLine().split(" <-> ");
+        for (int[] house : input) {
             // Save the house number
-            int number = Integer.parseInt(house[0]);
+            int number = house[0];
             // Add all the related pipes
-            for (int pipe : Library.intSplit(house[1],", ")){
-                pipes.union(number,pipe);
+            for (int i = 1; i < house.length; ++i) {
+                pipes.union(number, house[i]);
             }
         }
 
-        // The answer to the problem
+        // Part 1 finds the number of houses in the group that contains ID 0
         int part1 = pipes.setSize(0);
+        // Part 2 finds the number of groups of houses
         int part2 = pipes.size();
 
         // Print the answer
-        Library.print(part1,part2,name);
+        Library.print(part1, part2, NAME);
     }
 }

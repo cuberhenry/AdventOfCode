@@ -1,87 +1,103 @@
-import com.aoc.mylibrary.Library;
-import java.util.Scanner;
 import java.util.ArrayList;
+import java.util.Objects;
+
+import com.aoc.mylibrary.Library;
 
 public class Main {
-    final private static String name = "Day 13: Distress Signal";
+    private static final String NAME = "Day 13: Distress Signal";
 
-    private static class Packet {
+    private static class Packet implements Comparable<Packet> {
         private boolean isInt;
         private int value;
-        private ArrayList<Packet> sublist = new ArrayList<>();
+        private final ArrayList<Packet> sublist = new ArrayList<>();
 
-        public Packet(){}
-        public Packet(Packet child){
+        public Packet() {}
+
+        public Packet(Packet child) {
             isInt = false;
+            value = 0;
             sublist.add(child);
         }
 
-        public boolean isInt(){
+        public boolean isInt() {
             return isInt;
         }
 
-        public int size(){
+        public int size() {
             return sublist.size();
         }
 
-        public Packet getSubPacket(int index){
+        public Packet getSubPacket(int index) {
             return sublist.get(index);
         }
 
-        public int parse(String s, int index){
+        public int parse(String s, int index) {
             int end = index;
-            while (end < s.length() && Character.isDigit(s.charAt(end))){
+            while (end < s.length() && Character.isDigit(s.charAt(end))) {
                 ++end;
             }
 
-            if (end != index){
+            if (end != index) {
                 isInt = true;
-                value = Integer.parseInt(s.substring(index,end));
+                value = Integer.parseInt(s.substring(index, end));
                 return end;
             }
             isInt = false;
-            if (s.charAt(++index) == ']'){
-                return ++index;
+            if (s.charAt(++index) == ']') {
+                return index + 1;
             }
 
             Packet packet = new Packet();
-            index = packet.parse(s,index);
+            index = packet.parse(s, index);
             sublist.add(packet);
-            while (s.charAt(index++) == ','){
+            while (s.charAt(index++) == ',') {
                 packet = new Packet();
-                index = packet.parse(s,index);
+                index = packet.parse(s, index);
                 sublist.add(packet);
             }
 
             return index;
         }
 
-        public int compare(Packet other){
+        @Override
+        public int compareTo(Packet other) {
             // Both integers
-            if (isInt && other.isInt()){
-                return Integer.compare(value,other.value);
+            if (isInt && other.isInt()) {
+                return Integer.compare(value, other.value);
             }
             // One is integer
-            if (isInt){
-                return new Packet(this).compare(other);
+            if (isInt) {
+                return new Packet(this).compareTo(other);
             }
-            if (other.isInt()){
-                return compare(new Packet(other));
+            if (other.isInt()) {
+                return compareTo(new Packet(other));
             }
 
             // Both lists
-            for (int i=0; i<Math.min(size(),other.size()); ++i){
-                int comp = getSubPacket(i).compare(other.getSubPacket(i));
-                if (comp != 0){
+            for (int i = 0; i < Math.min(size(), other.size()); ++i) {
+                int comp = getSubPacket(i).compareTo(other.getSubPacket(i));
+                if (comp != 0) {
                     return comp;
                 }
             }
-            return Integer.compare(size(),other.size());
+            return Integer.compare(size(), other.size());
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof Packet p && isInt == p.isInt && value == p.value
+                    && sublist.equals(p.sublist);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(isInt, value, sublist);
         }
     }
 
-    public static void main(String args[]) {
-        Scanner sc = Library.getScanner(args);
+    public static void main(String[] args) {
+        // Take in the input
+        String[][] input = Library.getStringMatrix(args, "\n\n", "\n");
 
         // The packets that will be sorted
         ArrayList<Packet> packets = new ArrayList<>();
@@ -90,16 +106,16 @@ public class Main {
         // The value to be returned
         int part1 = 0;
 
-        // While there are more packets
-        while (sc.hasNext()){
+        // Loop through every pair of packets
+        for (String[] pair : input) {
             // Read in two packets, ignoring whitespace
             Packet one = new Packet();
-            one.parse(sc.nextLine(),0);
+            one.parse(pair[0], 0);
             Packet two = new Packet();
-            two.parse(sc.nextLine(),0);
+            two.parse(pair[1], 0);
 
             // See if they're in the right order
-            if (one.compare(two) != 1){
+            if (one.compareTo(two) <= 0) {
                 part1 += index;
             }
 
@@ -109,30 +125,23 @@ public class Main {
 
             // Increase the pair index
             ++index;
-
-            // Skip empty lines
-            if (sc.hasNext()){
-                sc.nextLine();
-            }
         }
 
         // Add the two dividers
         Packet two = new Packet();
-        two.parse("[[2]]",0);
+        two.parse("[[2]]", 0);
         packets.add(two);
         Packet six = new Packet();
-        six.parse("[[6]]",0);
+        six.parse("[[6]]", 0);
         packets.add(six);
-        
+
         // Sort the packets
-        packets.sort((a,b) -> {
-            return a.compare(b);
-        });
+        packets.sort(null);
 
         // The indices of the divider packets
-        int part2 = (packets.indexOf(two)+1) * (packets.indexOf(six)+1);
+        int part2 = (packets.indexOf(two) + 1) * (packets.indexOf(six) + 1);
 
         // Print the answer
-        Library.print(part1,part2,name);
+        Library.print(part1, part2, NAME);
     }
 }

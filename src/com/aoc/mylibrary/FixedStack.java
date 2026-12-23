@@ -12,12 +12,12 @@ public class FixedStack<T> extends Stack<T> {
     /**
      * The maximum size of the stack
      */
-    private int capacity;
+    private final int capacity;
 
     /**
      * Constructor with a given capacity.
      */
-    public FixedStack(int capacity){
+    public FixedStack(int capacity) {
         super();
         this.capacity = capacity;
     }
@@ -25,21 +25,23 @@ public class FixedStack<T> extends Stack<T> {
     /**
      * Gets the capacity of the stack.
      * 
-     * @return  the stack's capacity
+     * @return the stack's capacity
      */
-    public int capacity(){
+    @Override
+    public synchronized int capacity() {
         return capacity;
     }
-    
+
     /**
      * Adds a new element to the stack if not full.
      * 
-     * @param element   the element to be added
-     * @return          <code>true</code> if an element was added;
-     *                  <code>false</code> otherwise
+     * @param element the element to be added
+     * @return <code>true</code> if an element was added;
+     *         <code>false</code> otherwise
      */
-    public T push(T element){
-        if (full()){
+    @Override
+    public synchronized T push(T element) {
+        if (full()) {
             return null;
         }
         return super.push(element);
@@ -48,10 +50,11 @@ public class FixedStack<T> extends Stack<T> {
     /**
      * Retrieves the top element from the stack.
      * 
-     * @return  the top element of the stack, or <code>null</code> if empty
+     * @return the top element of the stack, or <code>null</code> if empty
      */
-    public T peek(){
-        if (empty()){
+    @Override
+    public synchronized T peek() {
+        if (empty()) {
             return null;
         }
         return super.peek();
@@ -60,10 +63,11 @@ public class FixedStack<T> extends Stack<T> {
     /**
      * Removes the top element from the stack.
      * 
-     * @return  the top element of the stack, or <code>null</code> if empty
+     * @return the top element of the stack, or <code>null</code> if empty
      */
-    public T pop(){
-        if (empty()){
+    @Override
+    public synchronized T pop() {
+        if (empty()) {
             return null;
         }
         return super.pop();
@@ -72,23 +76,33 @@ public class FixedStack<T> extends Stack<T> {
     /**
      * Returns whether the stack is full.
      * 
-     * @return  whether size equals capacity
+     * @return whether size equals capacity
      */
-    public boolean full(){
+    public boolean full() {
         return size() == capacity;
     }
 
     /**
      * Returns whether all elements in the stack are the same.
      * 
-     * @return  whether all elements in the stack are the same
+     * @return whether all elements in the stack are the same
      */
-    public boolean uniform(){
-        for (int i=1; i<size(); ++i){
-            if (!get(i).equals(get(0))){
+    public boolean uniform() {
+        for (int i = 1; i < size(); ++i) {
+            if (!get(i).equals(get(0))) {
                 return false;
             }
         }
         return true;
+    }
+
+    @Override
+    public synchronized boolean equals(Object other) {
+        return super.equals(other);
+    }
+
+    @Override
+    public synchronized int hashCode() {
+        return super.hashCode();
     }
 }
