@@ -1,25 +1,41 @@
 package com.aoc.mylibrary;
 
-import java.util.Scanner;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.math.BigInteger;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
+import java.util.PriorityQueue;
 import java.util.Queue;
-import java.io.File;
-import java.nio.file.Files;
-import java.nio.file.Paths;
-import java.math.BigInteger;
-import java.security.MessageDigest;
+import java.util.Scanner;
+import java.util.Set;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
- * A container for many useful functions for completing
- * <a href="https://adventofcode.com/">Advent Of Code</a>
- * puzzles.
+ * A container for many useful functions for completing <a href="https://adventofcode.com/">Advent
+ * Of Code</a> puzzles.
  */
 
 public class Library {
+    private static final Logger LOGGER = Logger.getLogger("Library");
+
+    private Library() {
+        /* This utility class should not be instantiated */
+    }
+
     // ==============================
     // Input Parsers
     // ==============================
@@ -37,8 +53,8 @@ public class Library {
     public static Scanner getScanner(String[] args) {
         try {
             return (new Scanner(new File(args.length == 0 ? DEFAULT_INPUT_FILE : args[0])));
-        } catch (Exception e) {
-            System.out.println("File not found");
+        } catch (FileNotFoundException e) {
+            LOGGER.log(Level.SEVERE, "File not found", e);
             System.exit(1);
             return null;
         }
@@ -69,11 +85,15 @@ public class Library {
                 return string.trim();
             }
             return string;
-        } catch (Exception e) {
-            System.out.println("File not found");
+        } catch (IOException e) {
+            LOGGER.log(Level.SEVERE, "File not found", e);
             System.exit(1);
             return null;
         }
+    }
+
+    public static String[] getStringArray(String[] args) {
+        return getStringArray(args, "\n");
     }
 
     /**
@@ -85,10 +105,6 @@ public class Library {
      */
     public static String[] getStringArray(String[] args, String delim) {
         return getString(args).split(delim);
-    }
-
-    public static String[] getStringArray(String[] args) {
-        return getStringArray(args, "\n");
     }
 
     public static String[][] getStringMatrix(String[] args) {
@@ -108,8 +124,22 @@ public class Library {
         return matrix;
     }
 
-    public static int getInt(String[] args) {
-        return Integer.parseInt(getString(args));
+    public static String[][][] getStringTensor(String[] args, String delim) {
+        return getStringTensor(args, "\n", delim, " ");
+    }
+
+    public static String[][][] getStringTensor(String[] args, String delim1, String delim2,
+            String delim3) {
+        String[] split = getString(args).split(delim1);
+        String[][][] tensor = new String[split.length][][];
+        for (int i = 0; i < split.length; ++i) {
+            String[] split2 = split[i].split(delim2);
+            tensor[i] = new String[split2.length][];
+            for (int j = 0; j < split2.length; ++j) {
+                tensor[i][j] = split2[j].split(delim3);
+            }
+        }
+        return tensor;
     }
 
     public static int[] getDigitArray(String[] args) {
@@ -125,53 +155,66 @@ public class Library {
         char[][] chars = getCharMatrix(args);
         int[][] matrix = new int[chars.length][chars[0].length];
         for (int i = 0; i < chars.length; ++i) {
-            for (int j = 0; j < chars.length; ++j) {
+            for (int j = 0; j < chars[i].length; ++j) {
                 matrix[i][j] = chars[i][j] - '0';
             }
         }
         return matrix;
     }
 
+    public static int getInt(String[] args) {
+        return Integer.parseInt(stripNonNumberLines(getString(args)));
+    }
+
     public static int[] getIntArray(String[] args) {
-        return getIntArray(args, "\\s");
+        return getIntArray(args, 10);
     }
 
-    public static int[] getIntArray(String[] args, String delim){
-        return getIntArray(args, delim, 10);
+    public static int[] getIntArray(String[] args, int radix) {
+        return intSplit(getString(args), radix);
     }
 
-    public static int[] getIntArray(String[] args, int radix){
-        return getIntArray(args, "\\s", radix);
+    public static int[][] getIntMatrix(String[] args) {
+        return getIntMatrix(args, "\n");
     }
 
-    public static int[] getIntArray(String[] args, String delim, int radix) {
-        return intSplit(getString(args), delim, radix);
+    public static int[][] getIntMatrix(String[] args, String delim) {
+        String[] split = stripNonNumberLines(getString(args)).split(delim);
+        int[][] matrix = new int[split.length][];
+        for (int i = 0; i < split.length; ++i) {
+            matrix[i] = intSplit(split[i]);
+        }
+        return matrix;
+    }
+
+    public static long[] getLongArray(String[] args) {
+        return longSplit(getString(args));
+    }
+
+    public static long[][] getLongMatrix(String[] args) {
+        return getLongMatrix(args, "\n");
+    }
+
+    public static long[][] getLongMatrix(String[] args, String delim) {
+        String[] split = stripNonNumberLines(getString(args)).split(delim);
+        long[][] matrix = new long[split.length][];
+        for (int i = 0; i < split.length; ++i) {
+            matrix[i] = longSplit(split[i]);
+        }
+        return matrix;
     }
 
     public static char[] getCharArray(String[] args) {
         return getString(args).toCharArray();
     }
 
-    public static boolean[] getBooleanArray(String[] args, char match) {
-        char[] input = getCharArray(args);
-        boolean[] array = new boolean[input.length];
-        for (int i = 0; i < input.length; ++i) {
-            array[i] = input[i] == match;
-        }
-        return array;
-    }
-
-    public static char[][] getCharMatrix(String string) {
-        String[] split = string.split("\n");
+    public static char[][] getCharMatrix(String[] args) {
+        String[] split = getString(args, false).split("\n");
         char[][] grid = new char[split.length][];
         for (int i = 0; i < split.length; ++i) {
             grid[i] = split[i].toCharArray();
         }
         return grid;
-    }
-
-    public static char[][] getCharMatrix(String[] args) {
-        return getCharMatrix(getString(args, false));
     }
 
     public static char[][][] getCharTensor(String[] args, String delim) {
@@ -188,66 +231,43 @@ public class Library {
         return tensor;
     }
 
-    public static int[][] getIntMatrix(String[] args) {
-        char[][] chars = getCharMatrix(args);
-        int[][] matrix = new int[chars.length][chars[0].length];
-        for (int i = 0; i < chars.length; ++i) {
-            for (int j = 0; j < chars[i].length; ++j) {
-                matrix[i][j] = chars[i][j] - '0';
-            }
+    public static boolean[] getBooleanArray(String[] args, char match) {
+        char[] input = getCharArray(args);
+        boolean[] array = new boolean[input.length];
+        for (int i = 0; i < input.length; ++i) {
+            array[i] = input[i] == match;
         }
-        return matrix;
+        return array;
     }
 
-    public static int[][] getIntMatrix(String[] args, String delim) {
-        return getIntMatrix(args, "\n", delim);
+    public static Set<ArrayState> getArrayStateSet(String[] args) {
+        return getArrayStateSet(args, '#');
     }
 
-    public static int[][] getIntMatrix(String[] args, String delim1, String delim2) {
-        String[] split = getStringArray(args, delim1);
-        int[][] matrix = new int[split.length][];
-        for (int i = 0; i < split.length; ++i) {
-            matrix[i] = intSplit(split[i], delim2);
-        }
-        return matrix;
-    }
-
-    public static int[][][] getIntTensor(String[] args, String delim1, String delim2,
-            String delim3) {
-        String[][] split = getStringMatrix(args, delim1, delim2);
-        int[][][] tensor = new int[split.length][split[0].length][];
-        for (int i = 0; i < split.length; ++i) {
-            for (int j = 0; j < split[i].length; ++j) {
-                tensor[i][j] = intSplit(split[i][j], delim3);
-            }
-        }
-        return tensor;
-    }
-
-    public static long[] getLongArray(String[] args) {
-        return longSplit(getString(args), "\\s");
-    }
-
-    public static long[][] getLongMatrix(String[] args, String delim) {
-        return getLongMatrix(args, "\n", delim);
-    }
-
-    public static long[][] getLongMatrix(String[] args, String delim1, String delim2) {
-        String[] split = getStringArray(args, delim1);
-        long[][] matrix = new long[split.length][];
-        for (int i = 0; i < split.length; ++i) {
-            matrix[i] = longSplit(split[i], delim2);
-        }
-        return matrix;
-    }
-
-    public static ArrayList<ArrayState> getArrayStateList(String[] args) {
-        ArrayList<ArrayState> states = new ArrayList<>();
+    public static Set<ArrayState> getArrayStateSet(String[] args, char on) {
+        Set<ArrayState> states = new HashSet<>();
         char[][] grid = getCharMatrix(args);
         for (int i = 0; i < grid.length; ++i) {
             for (int j = 0; j < grid[i].length; ++j) {
-                if (grid[i][j] == '#') {
-                    states.add(new ArrayState(new int[] { j, i }));
+                if (grid[i][j] == on) {
+                    states.add(new ArrayState(j, i));
+                }
+            }
+        }
+        return states;
+    }
+
+    public static List<ArrayState> getArrayStateList(String[] args) {
+        return getArrayStateList(args, '#');
+    }
+
+    public static List<ArrayState> getArrayStateList(String[] args, char on) {
+        List<ArrayState> states = new ArrayList<>();
+        char[][] grid = getCharMatrix(args);
+        for (int i = 0; i < grid.length; ++i) {
+            for (int j = 0; j < grid[i].length; ++j) {
+                if (grid[i][j] == on) {
+                    states.add(new ArrayState(j, i));
                 }
             }
         }
@@ -258,21 +278,46 @@ public class Library {
         return new IntCode(getString(args));
     }
 
+    public static Assembunny getAssembunny(String[] args) {
+        return new Assembunny(getStringMatrix(args));
+    }
+
+    public static JsonObject getJsonObject(String[] args) {
+        return new JsonObject(getString(args));
+    }
+
+    public static RangeSolver getRangeSolver(String[] args) {
+        return new RangeSolver(getLongMatrix(args));
+    }
+
     // ==============================
     // Printing Answers
     // ==============================
     public static void print(long part1, long part2, String name) {
-        print(part1 + "", part2 + "", name);
+        print(String.valueOf(part1), String.valueOf(part2) + "", name);
+    }
+
+    public static void print(long part1, StringBuilder part2, String name) {
+        print(part1, part2.toString(), name);
     }
 
     public static void print(long part1, String part2, String name) {
-        print(part1 + "", part2, name);
+        print(String.valueOf(part1), part2, name);
+    }
+
+    public static void print(StringBuilder part1, long part2, String name) {
+        print(part1.toString(), part2, name);
     }
 
     public static void print(String part1, long part2, String name) {
-        print(part1, part2 + "", name);
+        print(part1, String.valueOf(part2), name);
     }
 
+    public static void print(StringBuilder part1, StringBuilder part2, String name) {
+        print(part1.toString(), part2.toString(), name);
+    }
+
+    @SuppressWarnings("java:S106")
     public static void print(String part1, String part2, String name) {
         System.out.println("--- " + name + " ---");
         System.out.println("Part 1:");
@@ -284,28 +329,28 @@ public class Library {
     }
 
     public static String read(boolean[][] display) {
+        HashMap<Long, Character> letters = new HashMap<>();
+        StringBuilder text = new StringBuilder();
         if (display.length == 6) {
-            HashMap<Integer, Character> letters = new HashMap<>();
-            letters.put(422148690, 'A');
-            letters.put(959335004, 'B');
-            letters.put(422068812, 'C');
-            letters.put(1024344606, 'E');
-            letters.put(1024344592, 'F');
-            letters.put(422074958, 'G');
-            letters.put(623856210, 'H');
-            letters.put(474091662, 'I');
-            letters.put(203491916, 'J');
-            letters.put(625758866, 'K');
-            letters.put(554189342, 'L');
-            letters.put(422136396, 'O');
-            letters.put(959017488, 'P');
-            letters.put(959017618, 'R');
-            letters.put(623462988, 'U');
-            letters.put(588583044, 'Y');
-            letters.put(1008869918, 'Z');
-            String text = "";
+            letters.put(422148690L, 'A');
+            letters.put(959335004L, 'B');
+            letters.put(422068812L, 'C');
+            letters.put(1024344606L, 'E');
+            letters.put(1024344592L, 'F');
+            letters.put(422074958L, 'G');
+            letters.put(623856210L, 'H');
+            letters.put(474091662L, 'I');
+            letters.put(203491916L, 'J');
+            letters.put(625758866L, 'K');
+            letters.put(554189342L, 'L');
+            letters.put(422136396L, 'O');
+            letters.put(959017488L, 'P');
+            letters.put(959017618L, 'R');
+            letters.put(623462988L, 'U');
+            letters.put(588583044L, 'Y');
+            letters.put(1008869918L, 'Z');
             for (int i = 0; i < display[0].length; i += 5) {
-                int hash = 0;
+                long hash = 0;
                 for (int j = 0; j < 6; ++j) {
                     for (int k = 0; k < 5; ++k) {
                         hash <<= 1;
@@ -315,73 +360,72 @@ public class Library {
                     }
                 }
                 if (letters.containsKey(hash)) {
-                    text += letters.get(hash);
+                    text.append(letters.get(hash));
                 } else {
-                    text = "ERROR: New Letter (" + hash + ")\n";
+                    text.replace(0, text.length(), "ERROR: New Letter (" + hash + ")\n");
                     for (boolean[] row : display) {
                         for (int j = i; j < i + 5 && j < row.length; ++j) {
-                            text += row[j] ? '#' : ' ';
+                            text.append(row[j] ? '#' : ' ');
                         }
-                        text += '\n';
+                        text.append('\n');
                     }
                     break;
                 }
             }
-            return text;
-        }
-        HashMap<Long, Character> letters = new HashMap<>();
-        letters.put(1126328852231362686L, 'B');
-        letters.put(549863600932653150L, 'C');
-        letters.put(1144057308981102624L, 'F');
-        letters.put(549863601050360029L, 'G');
-        letters.put(603911296530126945L, 'H');
-        letters.put(126672675233474716L, 'J');
-        letters.put(585610922974906431L, 'L');
-        letters.put(608485791103334625L, 'N');
-        letters.put(1126328852214319136L, 'P');
-        letters.put(1126328852281960545L, 'R');
-        letters.put(1135193120993052735L, 'Z');
-        String text = "";
-        for (int i = 0; i < display[0].length; i += 8) {
-            long hash = 0;
-            for (int j = 0; j < 10; ++j) {
-                for (int k = 0; k < 6; ++k) {
-                    hash <<= 1;
-                    if (i + k < display[0].length && display[j][i + k]) {
-                        ++hash;
+            return text.toString();
+        } else {
+            letters.put(1126328852231362686L, 'B');
+            letters.put(549863600932653150L, 'C');
+            letters.put(1144057308981102624L, 'F');
+            letters.put(549863601050360029L, 'G');
+            letters.put(603911296530126945L, 'H');
+            letters.put(126672675233474716L, 'J');
+            letters.put(585610922974906431L, 'L');
+            letters.put(608485791103334625L, 'N');
+            letters.put(1126328852214319136L, 'P');
+            letters.put(1126328852281960545L, 'R');
+            letters.put(1135193120993052735L, 'Z');
+            for (int i = 0; i < display[0].length; i += 8) {
+                long hash = 0;
+                for (int j = 0; j < 10; ++j) {
+                    for (int k = 0; k < 6; ++k) {
+                        hash <<= 1;
+                        if (i + k < display[0].length && display[j][i + k]) {
+                            ++hash;
+                        }
                     }
                 }
-            }
-            if (letters.containsKey(hash)) {
-                text += letters.get(hash);
-            } else {
-                text = "ERROR: New Letter (" + hash + ")\n";
-                for (boolean[] row : display) {
-                    for (int j = i; j < i + 6 && j < row.length; ++j) {
-                        text += row[j] ? '#' : ' ';
+                if (letters.containsKey(hash)) {
+                    text.append(letters.get(hash));
+                } else {
+                    text.replace(0, text.length(), "ERROR: New Letter (" + hash + ")\n");
+                    for (boolean[] row : display) {
+                        for (int j = i; j < i + 6 && j < row.length; ++j) {
+                            text.append(row[j] ? '#' : ' ');
+                        }
+                        text.append('\n');
                     }
-                    text += '\n';
+                    break;
                 }
-                break;
             }
         }
-        return text;
+        return text.toString();
     }
 
     // ==============================
     // Math Functions
     // ==============================
-    public static long GCD(long a, long b) {
+    public static long gcd(long a, long b) {
         a = Math.abs(a);
         b = Math.abs(b);
         if (b == 0) {
             return a;
         }
-        return GCD(b, a % b);
+        return gcd(b, a % b);
     }
 
-    public static long LCM(long a, long b) {
-        return (a / GCD(a, b)) * b;
+    public static long lcm(long a, long b) {
+        return (a / gcd(a, b)) * b;
     }
 
     public static BigInteger factorial(BigInteger num) {
@@ -406,7 +450,7 @@ public class Library {
     }
 
     public static BigInteger dotProduct(BigInteger[] a, BigInteger[] b) {
-        BigInteger sum = new BigInteger("0");
+        BigInteger sum = BigInteger.valueOf(0L);
         for (int i = 0; i < a.length; ++i) {
             sum = sum.add(a[i].multiply(b[i]));
         }
@@ -416,55 +460,81 @@ public class Library {
     // ==============================
     // Misc. Node/Map Functions
     // ==============================
-    public static int BFS(HashMap<ArrayState, Character> map, int sourceX, int sourceY, int destX,
-            int destY) {
-        HashSet<ArrayState> history = new HashSet<>();
-        Queue<ArrayState> queue = new LinkedList<>();
-        queue.add(new ArrayState(new int[] { sourceX, sourceY }));
-        int steps = 0;
-        while (!queue.isEmpty()) {
-            ++steps;
-            Queue<ArrayState> newQueue = new LinkedList<>();
-            while (!queue.isEmpty()) {
-                ArrayState state = queue.remove();
-                history.add(state);
-                int x = state.getArray()[0];
-                int y = state.getArray()[1];
-
-                for (int j = 0; j < 4; ++j) {
-                    int newX = x;
-                    int newY = y;
-                    switch (j) {
-                        case 0 -> ++newY;
-                        case 1 -> --newY;
-                        case 2 -> ++newX;
-                        case 3 -> --newX;
-                    }
-
-                    if (newX == destX && newY == destY) {
-                        return steps;
-                    }
-
-                    ArrayState newState = new ArrayState(new int[] { newX, newY });
-                    if (history.contains(newState) || queue.contains(newState)
-                            || newQueue.contains(newState)) {
-                        continue;
-                    }
-                    if (map.containsKey(newState) && map.get(newState) == '.') {
-                        newQueue.add(newState);
-                    }
+    public static void fillDeadEnds(char[][] map) {
+        Set<ArrayState> queue = new HashSet<>();
+        for (int i = 1; i < map.length - 1; ++i) {
+            for (int j = 1; j < map[0].length - 1; ++j) {
+                if (map[i][j] == '.') {
+                    queue.add(new ArrayState(j, i));
                 }
             }
-            queue = newQueue;
         }
-        return steps - 1;
+
+        while (!queue.isEmpty()) {
+            queue.removeIf(s -> s.getAdjacent().stream()
+                    .filter(n -> map[n.getArray()[1]][n.getArray()[0]] == '#').count() < 3);
+            queue.forEach(s -> map[s.getArray()[1]][s.getArray()[0]] = '#');
+            queue = queue.stream().map(s -> s.getAdjacent()).flatMap(Set::stream)
+                    .filter(s -> map[s.getArray()[1]][s.getArray()[0]] == '.')
+                    .collect(Collectors.toSet());
+        }
     }
 
-    public static int BFS(HashMap<ArrayState, Character> map, int sourceX, int sourceY) {
-        return BFS(map, sourceX, sourceY, Integer.MAX_VALUE, Integer.MAX_VALUE);
+    public static int getLocationCount(Map<ArrayState, Character> map,
+            ArrayState initialState) {
+        return getLocationCount(map, initialState, Integer.MAX_VALUE);
     }
 
-    public static int[][] distMap(ArrayList<String> nodeNames, ArrayList<String[]> dists,
+    public static int getLocationCount(Map<ArrayState, Character> map, ArrayState initialState,
+            int maxSteps) {
+        Set<ArrayState> queue = new HashSet<>();
+        HashSet<ArrayState> history = new HashSet<>();
+
+        queue.add(initialState);
+        history.add(initialState);
+
+        for (int steps = 0; !queue.isEmpty() && steps < maxSteps; ++steps) {
+            queue = queue.stream().map(s -> s.getAdjacent())
+                    .flatMap(Set::stream)
+                    .filter(state -> !history.contains(state)
+                            && map.getOrDefault(state, '#') != '#')
+                    .collect(Collectors.toSet());
+
+            history.addAll(queue);
+        }
+        return history.size();
+    }
+
+    public static int getSteps(Map<ArrayState, Character> map, ArrayState initialState) {
+        return getSteps(map, initialState, '#');
+    }
+
+    public static int getSteps(Map<ArrayState, Character> map, ArrayState initialState,
+            char target) {
+        Set<ArrayState> queue = new HashSet<>();
+        HashSet<ArrayState> history = new HashSet<>();
+
+        queue.add(initialState);
+        history.add(initialState);
+
+        int steps;
+        for (steps = 0; queue.stream().noneMatch(s -> map.get(s) == target); ++steps) {
+            queue = queue.stream().map(s -> s.getAdjacent())
+                    .flatMap(Set::stream)
+                    .filter(state -> !history.contains(state)
+                            && map.getOrDefault(state, '#') != '#')
+                    .collect(Collectors.toSet());
+
+            if (queue.isEmpty()) {
+                return steps;
+            }
+
+            history.addAll(queue);
+        }
+        return steps;
+    }
+
+    public static int[][] distMap(List<String> nodeNames, String[][] dists,
             boolean bidirectional) {
         int[][] table = new int[nodeNames.size()][nodeNames.size()];
 
@@ -479,6 +549,37 @@ public class Library {
         }
 
         return table;
+    }
+
+    public static long aStar(AStarNode... initial) {
+        PriorityQueue<AStarNode> queue = new PriorityQueue<>();
+        queue.addAll(Arrays.asList(initial));
+        return aStar(queue);
+    }
+
+    public static long aStar(Queue<AStarNode> queue) {
+        HashMap<AStarNode, Long> history = new HashMap<>();
+
+        for (AStarNode node : queue) {
+            history.put(node, node.g());
+        }
+
+        while (!queue.isEmpty()) {
+            AStarNode state = queue.remove();
+            if (history.get(state) < state.g()) {
+                continue;
+            }
+            if (state.isComplete()) {
+                return state.g();
+            }
+            Set<AStarNode> neighbors = state.neighbors();
+            neighbors.removeIf(
+                    neighbor -> neighbor.g() >= history.getOrDefault(neighbor, Long.MAX_VALUE));
+            neighbors.forEach(neighbor -> history.put(neighbor, neighbor.g()));
+            queue.addAll(neighbors);
+        }
+
+        return -1;
     }
 
     // ==============================
@@ -499,50 +600,89 @@ public class Library {
         return string.substring(start, end);
     }
 
-    public static String pad(String string, char c, int length, boolean left) {
+    public static String pad(String s, char c, int length, boolean left) {
+        StringBuilder string = new StringBuilder(s);
         while (string.length() < length) {
             if (left) {
-                string = c + string;
+                string.insert(0, c);
             } else {
-                string += c;
+                string.append(c);
             }
         }
-        return string;
+        return string.toString();
+    }
+
+    private static String stripNonNumberLines(String string) {
+        int first = -1;
+        int last = -1;
+
+        for (int i = 0; i < string.length(); i++) {
+            if (Character.isDigit(string.charAt(i))) {
+                if (first == -1)
+                    first = i;
+                last = i;
+            }
+        }
+
+        if (first == -1)
+            return "";
+
+        int start = string.lastIndexOf('\n', first);
+        int end = string.indexOf('\n', last);
+
+        return string.substring(start == -1 ? 0 : start + 1,
+                end == -1 ? string.length() : end);
     }
 
     public static int[] intSplit(String string) {
-        return intSplit(string, "\\D");
+        return intSplit(string, 10);
     }
 
-    @Deprecated
-    public static int[] intSplit(String string, String delim){
-        return intSplit(string, delim, 10);
-    }
-
-    public static int[] intSplit(String string, int radix){
-        return intSplit(string, "\\D", radix);
-    }
-
-    public static int[] intSplit(String string, String delim, int radix) {
-        String[] split = string.split(delim);
-        int[] intSplit = new int[split.length];
-
-        for (int i = 0; i < split.length; ++i) {
-            intSplit[i] = Integer.parseInt(split[i].trim(),radix);
+    public static int[] intSplit(String string, int radix) {
+        ArrayList<Integer> numbers = new ArrayList<>();
+        Matcher matcher = Pattern.compile("(?:(?<![\\p{L}\\d])-)?\\d+").matcher(string);
+        while (matcher.find()) {
+            numbers.add(Integer.parseInt(matcher.group(), radix));
         }
 
-        return intSplit;
-    }
-
-    public static long[] longSplit(String string, String delim) {
-        String[] split = string.split(delim);
-        long[] longSplit = new long[split.length];
-
-        for (int i = 0; i < split.length; ++i) {
-            longSplit[i] = Long.parseLong(split[i].trim());
+        int[] array = new int[numbers.size()];
+        for (int i = 0; i < array.length; ++i) {
+            array[i] = numbers.get(i);
         }
 
-        return longSplit;
+        return array;
+    }
+
+    public static long[] longSplit(String string) {
+        ArrayList<Long> numbers = new ArrayList<>();
+        Matcher matcher = Pattern.compile("(?<![\\p{L}\\d])-?\\d+").matcher(string);
+        while (matcher.find()) {
+            numbers.add(Long.parseLong(matcher.group()));
+        }
+
+        long[] array = new long[numbers.size()];
+        for (int i = 0; i < array.length; ++i) {
+            array[i] = numbers.get(i);
+        }
+
+        return array;
+    }
+
+    public static String[][] toStringMatrix(String string) {
+        return toStringMatrix(string, " ");
+    }
+
+    public static String[][] toStringMatrix(String string, String delim) {
+        return toStringMatrix(string, "\n", delim);
+    }
+
+    public static String[][] toStringMatrix(String string, String delim1, String delim2) {
+        String[] split = string.split(delim1);
+        String[][] matrix = new String[split.length][];
+        for (int i = 0; i < split.length; ++i) {
+            matrix[i] = split[i].split(delim2);
+        }
+        return matrix;
     }
 
     // ==============================
@@ -619,12 +759,30 @@ public class Library {
         return Long.parseLong(str.toString());
     }
 
+    public static int count(String string, char match) {
+        int count = 0;
+        for (int i = 0; i < string.length(); ++i) {
+            if (string.charAt(i) == match) {
+                ++count;
+            }
+        }
+        return count;
+    }
+
     public static int count(char[] array, char match) {
         int count = 0;
         for (char c : array) {
             if (c == match) {
                 ++count;
             }
+        }
+        return count;
+    }
+
+    public static int count(char[][] matrix, char match) {
+        int count = 0;
+        for (char[] row : matrix) {
+            count += count(row, match);
         }
         return count;
     }
@@ -637,6 +795,56 @@ public class Library {
             }
         }
         return count;
+    }
+
+    public static int count(boolean[][] matrix) {
+        int count = 0;
+        for (boolean[] row : matrix) {
+            count += count(row);
+        }
+        return count;
+    }
+
+    public static int min(int[] array) {
+        int min = array[0];
+        for (int i = 1; i < array.length; ++i) {
+            min = Math.min(min, array[i]);
+        }
+        return min;
+    }
+
+    public static int max(int[] array) {
+        int max = array[0];
+        for (int i = 1; i < array.length; ++i) {
+            max = Math.max(max, array[i]);
+        }
+        return max;
+    }
+
+    public static long max(long[] array) {
+        long max = array[0];
+        for (int i = 1; i < array.length; ++i) {
+            max = Math.max(max, array[i]);
+        }
+        return max;
+    }
+
+    public static int max(int[][] matrix) {
+        int max = matrix[0][0];
+        for (int[] array : matrix) {
+            max = Math.max(max, max(array));
+        }
+        return max;
+    }
+
+    public static int minIndex(int[] array) {
+        int index = 0;
+        for (int i = 1; i < array.length; ++i) {
+            if (array[i] < array[index]) {
+                index = i;
+            }
+        }
+        return index;
     }
 
     public static int maxIndex(int[] array) {
@@ -657,6 +865,14 @@ public class Library {
         return sum;
     }
 
+    public static long sum(long[] array) {
+        long sum = 0;
+        for (long num : array) {
+            sum += num;
+        }
+        return sum;
+    }
+
     public static int absSum(int[] array) {
         int sum = 0;
         for (int num : array) {
@@ -668,12 +884,16 @@ public class Library {
     // ==============================
     // Hashing Functions
     // ==============================
+    public static String md5(String string) {
+        return md5(string, false);
+    }
+
     public static String md5(String string, boolean fill) {
         // Create the hasher
         MessageDigest md;
         try {
             md = MessageDigest.getInstance("MD5");
-        } catch (Exception e) {
+        } catch (NoSuchAlgorithmException _) {
             return "";
         }
         // Find the hash of the string
@@ -685,10 +905,6 @@ public class Library {
         }
 
         return hash;
-    }
-
-    public static String md5(String string) {
-        return md5(string, false);
     }
 
     public static String knotHash(String input) {
@@ -712,7 +928,7 @@ public class Library {
         }
 
         // Create the hash
-        String hash = "";
+        StringBuilder hash = new StringBuilder();
         // Loop through every dense value
         for (int i = 0; i < 16; ++i) {
             // Create the dense value by XORing each one
@@ -722,10 +938,10 @@ public class Library {
             }
 
             // Add the hex
-            hash += pad(Integer.toHexString(value), '0', 2, true);
+            hash.append(pad(Integer.toHexString(value), '0', 2, true));
         }
 
-        return hash;
+        return hash.toString();
     }
 
     public static int knotHashRotation(int[] list, int[] lengths, int position, int skip) {
