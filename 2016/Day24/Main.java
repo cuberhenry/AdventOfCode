@@ -22,9 +22,9 @@ public class Main {
         for (int i = 0; i < map.length; ++i) {
             for (int j = 0; j < map[i].length; ++j) {
                 if (map[i][j] == '0') {
-                    dests.add(0, new ArrayState(new int[] { j, i }));
+                    dests.add(0, new ArrayState(j, i));
                 } else if (Character.isDigit(map[i][j])) {
-                    dests.add(new ArrayState(new int[] { j, i }));
+                    dests.add(new ArrayState(j, i));
                 }
             }
         }

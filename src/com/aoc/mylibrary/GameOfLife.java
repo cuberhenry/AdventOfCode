@@ -81,7 +81,7 @@ public class GameOfLife {
      * @return the set of living cells
      */
     public Set<ArrayState> getAlive() {
-        return alive;
+        return new HashSet<>(alive);
     }
 
     /**
@@ -90,7 +90,11 @@ public class GameOfLife {
      * @return the list of bounds
      */
     public List<int[]> getBounds() {
-        return bounds;
+        List<int[]> copy = new ArrayList<>();
+        for (int[] dimension : bounds) {
+            copy.add(dimension.clone());
+        }
+        return copy;
     }
 
     /**
@@ -99,7 +103,7 @@ public class GameOfLife {
      * @return the neighbor counts for creating
      */
     public Set<Integer> getCreate() {
-        return create;
+        return new HashSet<>(create);
     }
 
     /**
@@ -108,7 +112,7 @@ public class GameOfLife {
      * @return the neighbor counts for persisting
      */
     public Set<Integer> getPersist() {
-        return persist;
+        return new HashSet<>(persist);
     }
 
     /**
@@ -309,7 +313,7 @@ public class GameOfLife {
     public void print() {
         for (int i = bounds.getFirst()[0]; i <= bounds.getFirst()[1]; ++i) {
             for (int j = bounds.getLast()[0]; j <= bounds.getLast()[1]; ++j) {
-                if (alive.contains(new ArrayState(new int[] { j, i }))) {
+                if (alive.contains(new ArrayState(j, i))) {
                     System.out.print('#');
                 } else {
                     System.out.print('.');

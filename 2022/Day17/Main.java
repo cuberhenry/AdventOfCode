@@ -1,32 +1,49 @@
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.Arrays;
+import java.util.Objects;
 
-import com.aoc.mylibrary.ArrayState;
 import com.aoc.mylibrary.Library;
+import com.aoc.mylibrary.LoopDetector;
 
 public class Main {
     private static final String NAME = "Day 17: Pyroclastic Flow";
 
+    private static class TowerState {
+        private final int gasIndex;
+        private final int rockIndex;
+        private final int[] serial;
+        private final long height;
+
+        public TowerState(int gasIndex, int blockIndex, int[] serial, long height) {
+            this.gasIndex = gasIndex;
+            this.rockIndex = blockIndex;
+            this.serial = serial;
+            this.height = height;
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(gasIndex, rockIndex, Arrays.hashCode(serial));
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof TowerState ts && gasIndex == ts.gasIndex
+                    && rockIndex == ts.rockIndex && Arrays.equals(serial, ts.serial);
+        }
+    }
+
     public static void main(String[] args) {
         // The input
         String gas = Library.getString(args);
-        // The combinations of indeces, used to find a cycle
-        HashSet<ArrayState> combos = new HashSet<>();
         // The height of the tower
-        long part1 = 0;
-        long part2 = 0;
+        long height = 0;
         // The index of the input
         int gasIndex = 0;
-        // The index of the objects
-        int objIndex = 0;
-        // The number of blocks dropped so far
-        long numBlocks = 0;
-        // Save the index
-        long cycleIndex = 0;
-        // The height of the tower at the beginning of the cycle
-        long cycleStartHeight = 0;
-        // The number of blocks dropped so far
-        long cycleStartBlocks = 0;
+        // The index of the rocks
+        int rockIndex = 0;
+        // A detector to find the loop
+        LoopDetector<TowerState> loopDetector = new LoopDetector<>();
 
         // The game board
         ArrayList<char[]> grid = new ArrayList<>();
@@ -34,96 +51,54 @@ public class Main {
         grid.add(new char[] { 'X', 'X', 'X', 'X', 'X', 'X', 'X', 'X', 'X' });
 
         // The rock formations falling from the sky
-        int[][][] objects = new int[5][][];
+        int[][][] rocks = new int[5][][];
         // The horizontal line
-        objects[0] = new int[][] { { 3, 0 }, { 4, 0 }, { 5, 0 }, { 6, 0 } };
+        rocks[0] = new int[][] { { 3, 0 }, { 4, 0 }, { 5, 0 }, { 6, 0 } };
         // The plus
-        objects[1] = new int[][] { { 4, 2 }, { 3, 1 }, { 4, 1 }, { 5, 1 }, { 4, 0 } };
+        rocks[1] = new int[][] { { 4, 2 }, { 3, 1 }, { 4, 1 }, { 5, 1 }, { 4, 0 } };
         // The L
-        objects[2] = new int[][] { { 5, 2 }, { 5, 1 }, { 3, 0 }, { 4, 0 }, { 5, 0 } };
+        rocks[2] = new int[][] { { 5, 2 }, { 5, 1 }, { 3, 0 }, { 4, 0 }, { 5, 0 } };
         // The vertical line
-        objects[3] = new int[][] { { 3, 3 }, { 3, 2 }, { 3, 1 }, { 3, 0 } };
+        rocks[3] = new int[][] { { 3, 3 }, { 3, 2 }, { 3, 1 }, { 3, 0 } };
         // The square
-        objects[4] = new int[][] { { 3, 1 }, { 4, 1 }, { 3, 0 }, { 4, 0 } };
+        rocks[4] = new int[][] { { 3, 1 }, { 4, 1 }, { 3, 0 }, { 4, 0 } };
 
         // Continue until a repeating position is found
-        while (numBlocks != 1_000_000_000_000L) {
-            // Find the height after 2022 blocks
-            if (numBlocks == 2022) {
-                part1 = part2 + grid.size() - 1;
-            }
-            // If the cycle has been found and completed
-            if (cycleStartBlocks != 0 && cycleIndex == gasIndex) {
-                // The height that the tower increases during a cycle
-                long cycleHeight = part2 + grid.size() - 1 - cycleStartHeight;
-                // The number of blocks that fall during a cycle
-                long cycleBlocks = numBlocks - cycleStartBlocks;
-
-                // The number of cycles that are done
-                long numCycles = (1_000_000_000_000L - cycleStartBlocks) / cycleBlocks;
-
-                // Skip the cycles by adding to numBlocks and height
-                numBlocks += (numCycles - 1) * cycleBlocks;
-                part2 += (numCycles - 1) * cycleHeight;
-            }
-
-            // The current state
-            ArrayState state = new ArrayState(gasIndex, objIndex);
-
-            // If this combination has been found before
-            if (combos.contains(state)) {
-                // Save the index
-                cycleIndex = gasIndex;
-                // The height of the tower before the cycle
-                cycleStartHeight = grid.size() - 1 + part2;
-                // The number of blocks fallen so far
-                cycleStartBlocks = numBlocks;
-
-                // Make sure this doesn't get triggered again
-                combos.clear();
-            }
-
-            // Until the cycle has been found
-            if (cycleStartBlocks == 0) {
-                // Save the gas and object index pair
-                combos.add(state);
-            }
-
-            // Increase the number of blocks falling
-            ++numBlocks;
-
-            // Create a duplicate of the current falling object
-            int[][] help = new int[objects[objIndex].length][2];
+        while (!loopDetector.add(
+                new TowerState(gasIndex, rockIndex, serialize(grid), height + grid.size() - 1))) {
+            // Create a duplicate of the current falling rock
+            int[][] help = new int[rocks[rockIndex].length][2];
             for (int i = 0; i < help.length; ++i) {
-                help[i][0] = objects[objIndex][i][0];
+                help[i][0] = rocks[rockIndex][i][0];
                 // Set the y-value to be the actual y-value
-                help[i][1] = grid.size() + 3 + objects[objIndex][i][1];
+                help[i][1] = grid.size() + 3 + rocks[rockIndex][i][1];
             }
 
             // Whether the rock is able to move in a given direction
-            boolean good = true;
-            while (good) {
+            boolean canFall = true;
+            while (canFall) {
+                boolean canMove = true;
                 // Check each coordinate of the rock
-                for (int i = 0; i < help.length && good; ++i) {
+                for (int i = 0; i < help.length && canMove; ++i) {
                     if (help[i][1] < grid.size()) {
                         // Makes sure it's not hitting a wall or another rock
                         if (gas.charAt(gasIndex) == '<') {
-                            good = good && grid.get(help[i][1])[help[i][0] - 1] != 'X';
+                            canMove = canMove && grid.get(help[i][1])[help[i][0] - 1] != 'X';
                         } else {
-                            good = good && grid.get(help[i][1])[help[i][0] + 1] != 'X';
+                            canMove = canMove && grid.get(help[i][1])[help[i][0] + 1] != 'X';
                         }
                     } else {
                         // Makes sure it's not going beyond the wall
                         if (gas.charAt(gasIndex) == '<') {
-                            good = good && help[i][0] > 1;
+                            canMove = canMove && help[i][0] > 1;
                         } else {
-                            good = good && help[i][0] < 7;
+                            canMove = canMove && help[i][0] < 7;
                         }
                     }
                 }
 
                 // If it can move, change all of the x-values by the correct direction
-                if (good) {
+                if (canMove) {
                     for (int i = 0; i < help.length; ++i) {
                         help[i][0] += gas.charAt(gasIndex) == '<' ? -1 : 1;
                     }
@@ -132,18 +107,15 @@ public class Main {
                 // Increase the gas index
                 gasIndex = (gasIndex + 1) % gas.length();
 
-                // Whether the rock is able to fall
-                good = true;
-
                 // Check each coordinate of the rock
-                for (int i = 0; i < help.length && good; ++i) {
+                for (int i = 0; i < help.length && canFall; ++i) {
                     if (help[i][1] - 1 < grid.size()) {
-                        good = good && grid.get(help[i][1] - 1)[help[i][0]] != 'X';
+                        canFall = canFall && grid.get(help[i][1] - 1)[help[i][0]] != 'X';
                     }
                 }
 
                 // If it can fall
-                if (good) {
+                if (canFall) {
                     // Drop each coordinate down
                     for (int i = 0; i < help.length; ++i) {
                         --help[i][1];
@@ -160,22 +132,44 @@ public class Main {
                     }
                 }
             }
-            // Increase the object index
-            objIndex = (1 + objIndex) % 5;
+            // Increase the rock index
+            rockIndex = (1 + rockIndex) % 5;
 
             // Save space by removing unneeded layers
-            if (grid.size() > 1000) {
-                for (int j = 0; j < 980; ++j) {
-                    grid.remove(1);
-                    ++part2;
-                }
+            while (grid.size() > 50) {
+                grid.remove(1);
+                ++height;
             }
         }
 
-        // Add the remaining bits of tower to the total height
-        part2 += grid.size() - 1;
+        // Get important information
+        int loopBlocks = loopDetector.getLoopSize();
+        int loopStartBlocks = loopDetector.getLoopStart();
+        long loopHeight = loopDetector.getLoopRestartState().height
+                - loopDetector.getLoopStartState().height;
+
+        // Part 1 finds the height of the tower after 2022 blocks have fallen
+        long part1 = loopDetector.get(2022).height
+                + (2022 - loopStartBlocks) / loopBlocks * loopHeight;
+
+        // Part 2 finds the height of the tower after 1 trillion blocks have fallen
+        long part2 = loopDetector.get(1_000_000_000_000L).height
+                + (1_000_000_000_000L - loopStartBlocks) / loopBlocks * loopHeight;
 
         // Print the total height
         Library.print(part1, part2, NAME);
+    }
+
+    private static int[] serialize(ArrayList<char[]> grid) {
+        int[] serial = new int[7];
+        for (int i = 0; i < 7; ++i) {
+            for (int j = 0; j < Math.min(32, grid.size()); ++j) {
+                serial[i] <<= 1;
+                if (grid.get(grid.size() - 1 - j)[i + 1] == 'X') {
+                    ++serial[i];
+                }
+            }
+        }
+        return serial;
     }
 }

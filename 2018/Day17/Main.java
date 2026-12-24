@@ -43,9 +43,9 @@ public class Main {
             for (int i = start; i <= end; ++i) {
                 // Add the clay
                 if (line[0].equals("y")) {
-                    clay.add(new ArrayState(new int[] { i, first }));
+                    clay.add(new ArrayState(i, first));
                 } else {
-                    clay.add(new ArrayState(new int[] { first, i }));
+                    clay.add(new ArrayState(first, i));
                 }
             }
         }
@@ -74,9 +74,9 @@ public class Main {
         // The starting value of y
         int startY = y;
         // Continue until clay is hit
-        while (!clay.contains(new ArrayState(new int[] { x, y + 1 }))) {
+        while (!clay.contains(new ArrayState(x, y + 1))) {
             // Add water
-            water.add(new ArrayState(new int[] { x, y }));
+            water.add(new ArrayState(x, y));
             // Move down
             ++y;
             // Any water dropping out of the scan is irrelevant
@@ -86,10 +86,10 @@ public class Main {
         }
 
         // Water has already been simulated here
-        if (water.contains(new ArrayState(new int[] { x, y }))) {
+        if (water.contains(new ArrayState(x, y))) {
             return false;
         }
-        water.add(new ArrayState(new int[] { x, y }));
+        water.add(new ArrayState(x, y));
 
         // Loop until a break point is reached
         while (true) {
@@ -98,39 +98,39 @@ public class Main {
             int right = x + 1;
 
             // Keep moving until hitting clay or a hole to drop from
-            while (!clay.contains(new ArrayState(new int[] { left, y }))
-                    && clay.contains(new ArrayState(new int[] { left, y + 1 }))) {
-                water.add(new ArrayState(new int[] { left, y }));
+            while (!clay.contains(new ArrayState(left, y))
+                    && clay.contains(new ArrayState(left, y + 1))) {
+                water.add(new ArrayState(left, y));
                 --left;
             }
 
             // Keep moving until hitting water or a hole to drop from
-            while (!clay.contains(new ArrayState(new int[] { right, y }))
-                    && clay.contains(new ArrayState(new int[] { right, y + 1 }))) {
-                water.add(new ArrayState(new int[] { right, y }));
+            while (!clay.contains(new ArrayState(right, y))
+                    && clay.contains(new ArrayState(right, y + 1))) {
+                water.add(new ArrayState(right, y));
                 ++right;
             }
 
             // If its blocked in by clay
-            if (clay.contains(new ArrayState(new int[] { left, y }))
-                    && clay.contains(new ArrayState(new int[] { right, y }))) {
+            if (clay.contains(new ArrayState(left, y))
+                    && clay.contains(new ArrayState(right, y))) {
                 // Turn all water into standing water (consider to be clay)
                 for (int i = left + 1; i < right; ++i) {
-                    clay.add(new ArrayState(new int[] { i, y }));
+                    clay.add(new ArrayState(i, y));
                 }
             } else {
                 // Whether either side has been filled
                 boolean filled = false;
                 // If the left side should be dropped from, drop from there
-                if (!clay.contains(new ArrayState(new int[] { left, y }))
-                        && !clay.contains(new ArrayState(new int[] { left, y + 1 }))
-                        && !water.contains(new ArrayState(new int[] { left, y }))) {
+                if (!clay.contains(new ArrayState(left, y))
+                        && !clay.contains(new ArrayState(left, y + 1))
+                        && !water.contains(new ArrayState(left, y))) {
                     filled = dropWater(left, y, maxY);
                 }
                 // If the right side should be dropped from, drop from there
-                if (!clay.contains(new ArrayState(new int[] { right, y }))
-                        && !clay.contains(new ArrayState(new int[] { right, y + 1 }))
-                        && !water.contains(new ArrayState(new int[] { right, y }))) {
+                if (!clay.contains(new ArrayState(right, y))
+                        && !clay.contains(new ArrayState(right, y + 1))
+                        && !water.contains(new ArrayState(right, y))) {
                     filled |= dropWater(right, y, maxY);
                 }
                 // If they both dropped fully, no need to return here

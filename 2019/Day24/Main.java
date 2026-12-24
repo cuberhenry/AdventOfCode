@@ -42,7 +42,7 @@ public class Main {
                 // Multiply by 2
                 part1 <<= 1;
                 // Add if there's a bug
-                if (alive.contains(new ArrayState(new int[] { j, i }))) {
+                if (alive.contains(new ArrayState(j, i))) {
                     ++part1;
                 }
             }
@@ -77,7 +77,7 @@ public class Main {
                                     if (y == 0) {
                                         // Back out one depth
                                         if (bugs.contains(
-                                                new ArrayState(new int[] { 2, 1, depth - 1 }))) {
+                                                new ArrayState(2, 1, depth - 1))) {
                                             ++count;
                                         }
                                     } else if (y == 3 && x == 2) {
@@ -89,7 +89,7 @@ public class Main {
                                             }
                                         }
                                     } else if (bugs.contains(
-                                            new ArrayState(new int[] { x, y - 1, depth }))) {
+                                            new ArrayState(x, y - 1, depth))) {
                                         // Just look up
                                         ++count;
                                     }
@@ -99,7 +99,7 @@ public class Main {
                                     if (x == 4) {
                                         // Back out one depth
                                         if (bugs.contains(
-                                                new ArrayState(new int[] { 3, 2, depth - 1 }))) {
+                                                new ArrayState(3, 2, depth - 1))) {
                                             ++count;
                                         }
                                     } else if (y == 2 && x == 1) {
@@ -111,7 +111,7 @@ public class Main {
                                             }
                                         }
                                     } else if (bugs.contains(
-                                            new ArrayState(new int[] { x + 1, y, depth }))) {
+                                            new ArrayState(x + 1, y, depth))) {
                                         // Just look right
                                         ++count;
                                     }
@@ -121,7 +121,7 @@ public class Main {
                                     if (y == 4) {
                                         // Back out one depth
                                         if (bugs.contains(
-                                                new ArrayState(new int[] { 2, 3, depth - 1 }))) {
+                                                new ArrayState(2, 3, depth - 1))) {
                                             ++count;
                                         }
                                     } else if (y == 1 && x == 2) {
@@ -133,7 +133,7 @@ public class Main {
                                             }
                                         }
                                     } else if (bugs.contains(
-                                            new ArrayState(new int[] { x, y + 1, depth }))) {
+                                            new ArrayState(x, y + 1, depth))) {
                                         // Just look down
                                         ++count;
                                     }
@@ -143,7 +143,7 @@ public class Main {
                                     if (x == 0) {
                                         // Back out one depth
                                         if (bugs.contains(
-                                                new ArrayState(new int[] { 1, 2, depth - 1 }))) {
+                                                new ArrayState(1, 2, depth - 1))) {
                                             ++count;
                                         }
                                     } else if (y == 2 && x == 3) {
@@ -155,7 +155,7 @@ public class Main {
                                             }
                                         }
                                     } else if (bugs.contains(
-                                            new ArrayState(new int[] { x - 1, y, depth }))) {
+                                            new ArrayState(x - 1, y, depth))) {
                                         // Just look left
                                         ++count;
                                     }
@@ -163,7 +163,7 @@ public class Main {
                             }
                         }
                         // Add a bug if it survives or is created
-                        ArrayState newState = new ArrayState(new int[] { x, y, depth });
+                        ArrayState newState = new ArrayState(x, y, depth);
                         if (count == 1 || count == 2 && !bugs.contains(newState)) {
                             newBugs.add(newState);
                         }

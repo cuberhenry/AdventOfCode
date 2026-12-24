@@ -317,6 +317,10 @@ public class Library {
         print(part1.toString(), part2.toString(), name);
     }
 
+    public static void print(StringBuilder part1, String part2, String name) {
+        print(part1.toString(), part2, name);
+    }
+
     @SuppressWarnings("java:S106")
     public static void print(String part1, String part2, String name) {
         System.out.println("--- " + name + " ---");
@@ -557,6 +561,13 @@ public class Library {
         return aStar(queue);
     }
 
+    /**
+     * Perform A* using the given queue. If a non-PriorityQueue is provided, results may vary, as
+     * this method returns the steps of the first finished node to come off the queue.
+     * 
+     * @param queue the queue to iterate over for next states
+     * @return the distance of the first finished node to come off the queue
+     */
     public static long aStar(Queue<AStarNode> queue) {
         HashMap<AStarNode, Long> history = new HashMap<>();
 
@@ -572,7 +583,7 @@ public class Library {
             if (state.isComplete()) {
                 return state.g();
             }
-            Set<AStarNode> neighbors = state.neighbors();
+            Set<AStarNode> neighbors = new HashSet<>(state.neighbors());
             neighbors.removeIf(
                     neighbor -> neighbor.g() >= history.getOrDefault(neighbor, Long.MAX_VALUE));
             neighbors.forEach(neighbor -> history.put(neighbor, neighbor.g()));
@@ -807,6 +818,14 @@ public class Library {
 
     public static int min(int[] array) {
         int min = array[0];
+        for (int i = 1; i < array.length; ++i) {
+            min = Math.min(min, array[i]);
+        }
+        return min;
+    }
+
+    public static long min(long[] array) {
+        long min = array[0];
         for (int i = 1; i < array.length; ++i) {
             min = Math.min(min, array[i]);
         }

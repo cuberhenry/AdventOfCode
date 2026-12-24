@@ -54,7 +54,7 @@ public class Main {
         // The hashmap of location values, used for Part 2
         HashMap<ArrayState, Integer> hash = new HashMap<>();
         // Add the starting position's value
-        hash.put(new ArrayState(new int[] { 0, 0 }), 1);
+        hash.put(new ArrayState(0, 0), 1);
 
         // Continue until the value is found
         while (part2 <= input) {
@@ -95,7 +95,7 @@ public class Main {
      * @return the sum of all the square's neighbors
      */
     private static int sumNeighbors(int x, int y, HashMap<ArrayState, Integer> hash) {
-        ArrayState state = new ArrayState(new int[] { x, y });
+        ArrayState state = new ArrayState(x, y);
         // The sum of all neighbors
         int sum = state.getAdjacent(true).stream().map(s -> hash.getOrDefault(s, 0))
                 .mapToInt(Integer::intValue).sum();

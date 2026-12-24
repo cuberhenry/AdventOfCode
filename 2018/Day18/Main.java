@@ -27,7 +27,7 @@ public class Main {
             // Loop through every acre
             for (int j = 0; j < 50; ++j) {
                 for (int k = 0; k < 50; ++k) {
-                    ArrayState pos = new ArrayState(new int[] { k, j });
+                    ArrayState pos = new ArrayState(k, j);
                     // Count the number of each adjacent acre type
                     int[] adjacents = new int[3];
                     // Look in each direction

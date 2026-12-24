@@ -184,10 +184,10 @@ public class Main {
                 if ("EG".contains("" + grid[y][x])) {
                     // Add the newly created unit
                     initialUnits
-                            .add(new Unit(new ArrayState(new int[] { x, y }), grid[y][x] == 'E'));
+                            .add(new Unit(new ArrayState(x, y), grid[y][x] == 'E'));
                 } else if (grid[y][x] == '#') {
                     // Add the wall
-                    walls.add(new ArrayState(new int[] { x, y }));
+                    walls.add(new ArrayState(x, y));
                 }
             }
         }

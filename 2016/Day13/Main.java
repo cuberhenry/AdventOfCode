@@ -1,5 +1,4 @@
 import java.util.HashMap;
-import java.util.PriorityQueue;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -14,7 +13,7 @@ public class Main {
     private static final HashMap<ArrayState, Character> map = new HashMap<>();
 
     private static class Cubicle extends AStarNode {
-        private static final ArrayState TARGET = new ArrayState(new int[] { 31, 39 });
+        private static final ArrayState TARGET = new ArrayState(31, 39);
         private final ArrayState state;
 
         public Cubicle(ArrayState state) {
@@ -67,14 +66,14 @@ public class Main {
         // Initialize a 52x52 square
         for (int y = 0; y < 52; ++y) {
             for (int x = 0; x < 52; ++x) {
-                ArrayState state = new ArrayState(new int[] { x, y });
+                ArrayState state = new ArrayState(x, y);
                 int sum = x * x + 3 * x + 2 * x * y + y + y * y + number;
                 map.put(state, Integer.bitCount(sum) % 2 == 0 ? '.' : '#');
             }
         }
 
         // The initial state
-        ArrayState initialState = new ArrayState(new int[] { 1, 1 });
+        ArrayState initialState = new ArrayState(1, 1);
 
         // Part 1 finds the number of steps required to get to 31,39
         long part1 = Library.aStar(new Cubicle(initialState));

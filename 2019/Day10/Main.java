@@ -46,7 +46,7 @@ public class Main {
                 long gcd = Library.gcd(changeX, changeY);
                 changeX /= gcd;
                 changeY /= gcd;
-                ArrayState slope = new ArrayState(new int[] { changeX, changeY });
+                ArrayState slope = new ArrayState(changeX, changeY);
                 viewableSlopes.add(slope);
                 thisSlopes.put(other, slope);
             }
@@ -63,7 +63,7 @@ public class Main {
         // Declare final variables
         final int stationX = tempStationX;
         final int stationY = tempStationY;
-        final ArrayState station = new ArrayState(new int[] { stationX, stationY });
+        final ArrayState station = new ArrayState(stationX, stationY);
         final HashMap<ArrayState, ArrayState> slopes = tempSlopes;
 
         // Part 2 finds the 200th asteroid to get destroyed by the laser

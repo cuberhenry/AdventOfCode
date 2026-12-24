@@ -3,6 +3,7 @@ import java.util.Arrays;
 import java.util.Scanner;
 
 import com.aoc.mylibrary.Library;
+import com.aoc.mylibrary.Pose;
 
 public class Main {
     private static final String NAME = "Day 22: Monkey Map";

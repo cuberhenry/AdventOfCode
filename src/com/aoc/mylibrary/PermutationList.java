@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
+import java.util.NoSuchElementException;
 
 /**
  * An iterable list of permutations of a list
@@ -94,33 +95,62 @@ public class PermutationList<E> implements Iterable<List<E>> {
     }
 
     /**
-     * Gets an iterator over the permutations of the master list
+     * Returns an iterator over the subsets of the master list.
+     * 
+     * @return an iterator over the subsets of the master list
      */
     public Iterator<List<E>> iterator() {
-        // The list of all permutations
-        List<List<E>> permutations = new ArrayList<>();
-        // Create an empty list and add the first item from the master
-        permutations.add(new ArrayList<>());
-        permutations.getFirst().add(list.getFirst());
+        return new PermutationIterator();
+    }
 
-        // Loop through each subsequent item in the list
-        for (int i = 1; i < list.size(); ++i) {
-            List<List<E>> newPerms = new ArrayList<>();
+    /**
+     * An iterator over the subsets of the list.
+     */
+    private class PermutationIterator implements Iterator<List<E>> {
+        /**
+         * The current index.
+         */
+        int[] indeces = new int[list.size()];
 
-            // Loop through each permutation in reverse order
-            for (int j = permutations.size() - 1; j >= 0; --j) {
-                // Loop through each position in the permutation
-                for (int k = permutations.get(j).size(); k >= 0; --k) {
-                    // Create a new permutation adding the item at that index
-                    ArrayList<E> newPerm = new ArrayList<>(permutations.get(j));
-                    newPerm.add(k, list.get(i));
-                    newPerms.add(newPerm);
-                }
+        private PermutationIterator() {
+            for (int i = 0; i < indeces.length; ++i) {
+                indeces[i] = i;
             }
-
-            permutations = newPerms;
         }
 
-        return permutations.iterator();
+        /**
+         * Gets whether there's another permutation to iterate over.
+         * 
+         * @return whether there's another permutation to iterate over
+         */
+        public boolean hasNext() {
+            return Library.max(indeces) != 0;
+        }
+
+        /**
+         * Gets the next permutation to iterate over.
+         * 
+         * @return a unique permutation of the master list
+         */
+        public List<E> next() {
+            if (!hasNext()) {
+                throw new NoSuchElementException();
+            }
+
+            List<E> copy = new ArrayList<>(list);
+            List<E> permutation = new ArrayList<>();
+            for (int i = indeces.length - 1; i >= 0; --i) {
+                permutation.add(copy.remove(indeces[i]));
+            }
+
+            int index = indeces.length - 1;
+            while (indeces[index] == 0) {
+                indeces[index] = index;
+                --index;
+            }
+            --indeces[index];
+
+            return permutation;
+        }
     }
 }

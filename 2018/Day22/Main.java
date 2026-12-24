@@ -1,6 +1,5 @@
 import java.util.HashMap;
 import java.util.Objects;
-import java.util.PriorityQueue;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -29,7 +28,7 @@ public class Main {
          */
         public ClimbingPath() {
             super(0);
-            pos = new ArrayState(new int[] { 0, 0 });
+            pos = new ArrayState(0, 0);
             tool = 1;
         }
 
@@ -104,14 +103,14 @@ public class Main {
         depth = input[0];
         int xTarget = input[1];
         int yTarget = input[2];
-        target = new ArrayState(new int[] { xTarget, yTarget });
+        target = new ArrayState(xTarget, yTarget);
 
         // Part 1 finds the total amount of risk between the entrance and the target
         int part1 = 0;
         // Loop through every square between the mouth and the target
         for (int y = 0; y <= yTarget; ++y) {
             for (int x = 0; x <= xTarget; ++x) {
-                ArrayState state = new ArrayState(new int[] { x, y });
+                ArrayState state = new ArrayState(x, y);
                 // Calculate erosion
                 if (y == 0 && x == 0 || y == yTarget && x == xTarget) {
                     // Erosion is 0 at target and mouth
@@ -144,9 +143,9 @@ public class Main {
             // Y is 0
             erosions.put(state, (y * 48271L + depth) % 20183);
         } else {
-            ArrayState stateLeft = new ArrayState(new int[] { x - 1, y });
+            ArrayState stateLeft = new ArrayState(x - 1, y);
             calculateErosion(stateLeft);
-            ArrayState stateUp = new ArrayState(new int[] { x, y - 1 });
+            ArrayState stateUp = new ArrayState(x, y - 1);
             calculateErosion(stateUp);
             // Based on previous two erosion values
             erosions.put(state,

@@ -120,11 +120,11 @@ public class Main {
             for (int x = 0; x < map[y].length; ++x) {
                 char tile = map[y][x];
                 if (tile == '@') {
-                    start = new ArrayState(new int[] { x, y });
+                    start = new ArrayState(x, y);
                     map[y][x] = '.';
                 } else if (Character.isLowerCase(tile)) {
                     allKeys |= 1 << tile - 'a';
-                    targets.add(new ArrayState(new int[] { x, y }));
+                    targets.add(new ArrayState(x, y));
                 }
             }
         }

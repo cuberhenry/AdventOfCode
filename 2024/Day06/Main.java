@@ -2,6 +2,7 @@ import java.util.HashSet;
 
 import com.aoc.mylibrary.ArrayState;
 import com.aoc.mylibrary.Library;
+import com.aoc.mylibrary.Pose;
 
 public class Main {
     private static final String NAME = "Day 6: Guard Gallivant";
@@ -15,15 +16,11 @@ public class Main {
         int part2 = 0;
 
         // The starting coordinates of the guard
-        int startX = 0;
-        int startY = 0;
-        for (int i = 0; i < map.length; ++i) {
-            int index = Library.indexOf(map[i], '^');
-            if (index > -1) {
-                startY = i;
-                startX = index;
-                break;
-            }
+        int startX = -1;
+        int startY = -1;
+        while (startX == -1) {
+            ++startY;
+            startX = Library.indexOf(map[startY], '^');
         }
 
         // Every position the guard visits
@@ -31,39 +28,24 @@ public class Main {
 
         {
             // Track the guards position
-            int x = startX;
-            int y = startY;
-            int dir = 0;
+            Pose pose = new Pose(startX, startY);
 
             // Continue until broken by the guard leaving the area
-            while (true) {
+            while (pose.peek().inBounds(map[0].length, map.length)) {
                 // Look in the given direction
-                int newX = x;
-                int newY = y;
-                switch (dir) {
-                    case 0 -> --newY;
-                    case 1 -> ++newX;
-                    case 2 -> ++newY;
-                    case 3 -> --newX;
-                }
-
-                // Break if the guard would exit the area
-                if (newX < 0 || newY < 0 || newX == map[0].length || newY == map.length) {
-                    break;
-                }
+                ArrayState nextPos = pose.peek();
 
                 // Turn if necessary
-                if (map[newY][newX] == '#') {
-                    dir = (dir + 1) % 4;
+                if (map[nextPos.get(1)][nextPos.get(0)] == '#') {
+                    pose.turnRight();
                     continue;
                 }
 
                 // Move to the new spot
-                x = newX;
-                y = newY;
+                pose.move();
 
                 // Add the new position
-                positions.add(new ArrayState(x, y));
+                positions.add(pose.getPosition());
             }
         }
 
@@ -78,47 +60,30 @@ public class Main {
             map[pos[1]][pos[0]] = '#';
 
             // The list of visited positions to find a loop
-            HashSet<ArrayState> history = new HashSet<>();
+            HashSet<Pose> history = new HashSet<>();
 
             // Get the starting position
-            int x = startX;
-            int y = startY;
-            int dir = 0;
+            Pose pose = new Pose(startX, startY);
 
             // Continue until the position has already been visited
-            while (!history.contains(new ArrayState(x, y, dir))) {
+            while (!history.contains(pose) && pose.peek().inBounds(map[0].length, map.length)) {
                 // Add the current position
-                history.add(new ArrayState(x, y, dir));
+                history.add(new Pose(pose));
                 // Look in the given direction
-                int newX = x;
-                int newY = y;
-                switch (dir) {
-                    case 0 -> --newY;
-                    case 1 -> ++newX;
-                    case 2 -> ++newY;
-                    case 3 -> --newX;
-                }
-
-                // Break if exiting the area
-                if (newX < 0 || newY < 0 || newX == map[0].length || newY == map.length) {
-                    x = newX;
-                    y = newY;
-                    break;
-                }
+                ArrayState nextPos = pose.peek();
 
                 // Turn if necessary
-                if (map[newY][newX] == '#') {
-                    dir = (dir + 1) % 4;
+                if (map[nextPos.get(1)][nextPos.get(0)] == '#') {
+                    pose.turnRight();
                     continue;
                 }
 
                 // Move to the new spot
-                x = newX;
-                y = newY;
+                pose.move();
             }
 
             // If a cycle was found, count it
-            if (history.contains(new ArrayState(x, y, dir))) {
+            if (history.contains(pose)) {
                 ++part2;
             }
 

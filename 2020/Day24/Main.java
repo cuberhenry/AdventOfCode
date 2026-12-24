@@ -55,7 +55,7 @@ public class Main {
             minY = Math.min(minY, y);
             maxY = Math.max(maxY, y);
             // Toggle the tile
-            ArrayState coords = new ArrayState(new int[] { x, y });
+            ArrayState coords = new ArrayState(x, y);
             if (black.contains(coords)) {
                 black.remove(coords);
             } else {
@@ -102,13 +102,13 @@ public class Main {
                                 ++newY;
                             }
                         }
-                        if (black.contains(new ArrayState(new int[] { newX, newY }))) {
+                        if (black.contains(new ArrayState(newX, newY))) {
                             ++count;
                         }
                     }
 
                     // Current state
-                    ArrayState state = new ArrayState(new int[] { x, y });
+                    ArrayState state = new ArrayState(x, y);
                     // If the tile is black next time, save it
                     boolean isBlack = black.contains(state);
                     if (isBlack && count > 0 && count < 3 || !isBlack && count == 2) {

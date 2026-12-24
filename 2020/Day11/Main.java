@@ -16,7 +16,7 @@ public class Main {
         for (int i = 0; i < grid.length; ++i) {
             for (int j = 0; j < grid[i].length; ++j) {
                 if (grid[i][j] == 'L') {
-                    seats1.put(new ArrayState(new int[] { j, i }), false);
+                    seats1.put(new ArrayState(j, i), false);
                 }
             }
         }
@@ -74,7 +74,7 @@ public class Main {
                     // Part 1 finds equilibrium when each seat looks at only adjacent seats
                     // Part 2 finds equilibrium when each seat looks at each visible seat
                     // Continue until beyond the bounds or finding another seat
-                    while (!seats2.containsKey(new ArrayState(new int[] { nextX2, nextY2 }))
+                    while (!seats2.containsKey(new ArrayState(nextX2, nextY2))
                             && nextX2 >= 0 && nextY2 >= 0
                             && nextX2 < grid[0].length && nextY2 < grid.length) {
                         switch (i) {
@@ -103,11 +103,11 @@ public class Main {
 
                     // If it's occupied, increase count
                     if (Boolean.TRUE.equals(seats1
-                            .getOrDefault(new ArrayState(new int[] { nextX, nextY }), false))) {
+                            .getOrDefault(new ArrayState(nextX, nextY), false))) {
                         ++count1;
                     }
                     if (Boolean.TRUE.equals(seats2
-                            .getOrDefault(new ArrayState(new int[] { nextX2, nextY2 }), false))) {
+                            .getOrDefault(new ArrayState(nextX2, nextY2), false))) {
                         ++count2;
                     }
                 }

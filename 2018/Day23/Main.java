@@ -22,7 +22,7 @@ public class Main {
 
         // Loop through each nanobot and add it to the list while looking for the strongest
         for (int[] array : input) {
-            ArrayState pos = new ArrayState(new int[] { array[0], array[1], array[2] });
+            ArrayState pos = new ArrayState(array[0], array[1], array[2]);
             maxDist = Math.max(maxDist, Library.max(pos.getArray()));
 
             Nanobot nanobot = new Nanobot(pos, array[3]);

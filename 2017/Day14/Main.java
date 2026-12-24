@@ -27,15 +27,15 @@ public class Main {
                 // If the bit is active
                 if (row[j] == '1') {
                     // The current position
-                    ArrayState pos = new ArrayState(new int[] { j, i });
+                    ArrayState pos = new ArrayState(j, i);
                     regions.add(pos);
 
                     // Check left and up for connected sets
-                    ArrayState left = new ArrayState(new int[] { j - 1, i });
+                    ArrayState left = new ArrayState(j - 1, i);
                     if (regions.contains(left)) {
                         regions.union(pos, left);
                     }
-                    ArrayState up = new ArrayState(new int[] { j, i - 1 });
+                    ArrayState up = new ArrayState(j, i - 1);
                     if (regions.contains(up)) {
                         regions.union(pos, up);
                     }

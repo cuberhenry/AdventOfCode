@@ -1,6 +1,5 @@
 package com.aoc.mylibrary;
 
-import java.util.PriorityQueue;
 import java.util.Set;
 
 /**
@@ -84,12 +83,7 @@ public abstract class AStarNode implements Comparable<AStarNode> {
     }
 
     @Override
-    public boolean equals(Object o) {
-        if (o instanceof AStarNode other) {
-            return f() == other.f();
-        }
-        return false;
-    }
+    public abstract boolean equals(Object o);
 
     @Override
     public abstract int hashCode();

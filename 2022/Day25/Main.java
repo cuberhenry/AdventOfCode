@@ -55,6 +55,6 @@ public class Main {
         String part2 = "Start The Blender";
 
         // Print the answer
-        Library.print(part1.toString(), part2, NAME);
+        Library.print(part1, part2, NAME);
     }
 }

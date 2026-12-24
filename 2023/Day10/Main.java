@@ -1,6 +1,8 @@
 import java.util.HashSet;
 
+import com.aoc.mylibrary.ArrayState;
 import com.aoc.mylibrary.Library;
+import com.aoc.mylibrary.Pose;
 
 public class Main {
     private static final String NAME = "Day 10: Pipe Maze";
@@ -9,82 +11,64 @@ public class Main {
         // The map of pipes
         char[][] map = Library.getCharMatrix(args);
         // The coordinates of the beginning of the loop
-        int startX = 0;
-        int startY;
-        for (startY = 0; startY < map.length; ++startY) {
-            int index = Library.indexOf(map[startY], 'S');
-            if (index != -1) {
-                startX = index;
-                break;
-            }
+        int startX = -1;
+        int startY = -1;
+        while (startX == -1) {
+            ++startY;
+            startX = Library.indexOf(map[startY], 'S');
         }
 
         // The list of pipes that are part of the loop
-        HashSet<String> locations = new HashSet<>();
-        locations.add(startY + " " + startX);
+        HashSet<ArrayState> locations = new HashSet<>();
+        ArrayState start = new ArrayState(startX, startY);
+        locations.add(start);
 
         // The starting position and orientation
-        int x = startX;
-        int y = startY;
-        int dir;
+        Pose pose = new Pose(startX, startY);
 
         // Checking for connections in three directions
-        boolean up = y > 0 && "F7|".contains("" + map[y - 1][x]);
-        boolean left = x > 0 && "FL-".contains("" + map[y][x - 1]);
-        boolean down = y < map.length - 1 && "LJ|".contains("" + map[y + 1][x]);
-
+        boolean up = startY > 0 && "F7|".contains("" + map[startY - 1][startX]);
+        boolean right = startX < map[0].length - 1 && "7J-".contains("" + map[startY][startX + 1]);
+        boolean down = startY < map.length - 1 && "LJ|".contains("" + map[startY + 1][startX]);
         // Check each direction
         if (up) {
             // Start by going up
-            --y;
-            dir = 0;
+            pose.face(Pose.Direction.NORTH);
 
             // Set the starting location to the correct pipe
-            if (left) {
-                map[startY][startX] = 'J';
+            if (right) {
+                map[startY][startX] = 'L';
             } else if (down) {
                 map[startY][startX] = '|';
             } else {
-                map[startY][startX] = 'L';
+                map[startY][startX] = 'J';
             }
-        } else if (left) {
-            // Start by going left
-            --x;
-            dir = 3;
+        } else if (right) {
+            // Start by going right
+            pose.face(Pose.Direction.EAST);
 
             // Set the starting location to the correct pipe
             if (down) {
-                map[startY][startX] = '7';
+                map[startY][startX] = 'F';
             } else {
                 map[startY][startX] = '-';
             }
         } else {
             // Start by going down
-            ++y;
-            dir = 2;
+            pose.face(Pose.Direction.SOUTH);
 
             // Set the starting location to the correct pipe
-            map[startY][startX] = 'F';
+            map[startY][startX] = '7';
         }
 
+        pose.followPath(map[startY][startX]);
+
         // Continue until the entire loop has been found
-        while (y != startY || x != startX) {
+        while (!pose.getPosition().equals(start)) {
             // Add the new location
-            locations.add(y + " " + x);
-            // Turn
-            switch (map[y][x]) {
-                case 'F' -> dir = dir == 0 ? 1 : 2;
-                case 'L' -> dir = dir == 2 ? 1 : 0;
-                case 'J' -> dir = dir == 1 ? 0 : 3;
-                case '7' -> dir = dir == 0 ? 3 : 2;
-            }
-            // Move forward
-            switch (dir) {
-                case 0 -> --y;
-                case 1 -> ++x;
-                case 2 -> ++y;
-                case 3 -> --x;
-            }
+            locations.add(pose.getPosition());
+            // Follow the path
+            pose.followPath(map[pose.y()][pose.x()]);
         }
 
         // The answer to the problem
@@ -92,27 +76,27 @@ public class Main {
         int part2 = 0;
 
         // Loop through only the inner rows
-        for (int i = 1; i < map.length - 1; ++i) {
+        for (int y = 1; y < map.length - 1; ++y) {
             // Whether the current location is inside the loop
             boolean inside = false;
             // Loop through every character
-            for (int j = 0; j < map[i].length - 1; ++j) {
+            for (int x = 0; x < map[y].length - 1; ++x) {
                 // If the location is part of the loop
-                if (locations.contains(i + " " + j)) {
+                if (locations.contains(new ArrayState(x, y))) {
                     // If the pipe is vertically straight
-                    if (map[i][j] == '|') {
+                    if (map[y][x] == '|') {
                         // Guaranteed switch between inside and outside
                         inside = !inside;
                     } else {
                         // Save the pipe shape
-                        char letter = map[i][j];
+                        char letter = map[y][x];
                         // Search for the end of the straight pipe connection
-                        ++j;
-                        while (map[i][j] == '-') {
-                            ++j;
+                        ++x;
+                        while (map[y][x] == '-') {
+                            ++x;
                         }
                         // The pipe shape that ends the straight pipe connection
-                        char newL = map[i][j];
+                        char newL = map[y][x];
                         // If the pipe corners go opposite directions
                         if (letter == 'F' && newL == 'J'
                                 || letter == 'L' && newL == '7') {

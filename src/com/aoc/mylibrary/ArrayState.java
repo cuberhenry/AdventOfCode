@@ -64,7 +64,7 @@ public class ArrayState implements Comparable<ArrayState> {
     @Override
     public int compareTo(ArrayState other) {
         int[] otherArray = other.getArray();
-        for (int i = 0; i < array.length; ++i) {
+        for (int i = 0; i < Math.min(array.length, otherArray.length); ++i) {
             if (array[i] < otherArray[i]) {
                 return -1;
             }
@@ -72,7 +72,7 @@ public class ArrayState implements Comparable<ArrayState> {
                 return 1;
             }
         }
-        return 0;
+        return Integer.compare(array.length, otherArray.length);
     }
 
     /**
@@ -157,6 +157,15 @@ public class ArrayState implements Comparable<ArrayState> {
         }
 
         return list;
+    }
+
+    public boolean inBounds(int... bounds) {
+        for (int i = 0; i < Math.min(bounds.length, array.length); ++i) {
+            if (array[i] < 0 || array[i] > bounds[i] - 1) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**

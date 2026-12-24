@@ -49,7 +49,7 @@ public class Main {
         long part2 = (long) nextCup[1] * nextCup[nextCup[1]];
 
         // Print the answer
-        Library.print(part1.toString(), part2, NAME);
+        Library.print(part1, part2, NAME);
     }
 
     private static void shuffle(int[] nextCup, int numShuffles, int currentCup) {

@@ -1,6 +1,7 @@
 package com.aoc.mylibrary;
 
 import java.util.Comparator;
+import java.util.Objects;
 
 public class Pose {
     public enum Direction {
@@ -66,7 +67,7 @@ public class Pose {
     }
 
     public ArrayState getPosition() {
-        return new ArrayState(new int[] { x, y });
+        return new ArrayState(x, y);
     }
 
     public int getAbsolute() {
@@ -106,10 +107,10 @@ public class Pose {
 
     public ArrayState peek(char c) {
         return switch (c) {
-            case 'N', 'U', '^' -> new ArrayState(new int[] { x, y - 1 });
-            case 'E', 'R', '>' -> new ArrayState(new int[] { x + 1, y });
-            case 'S', 'D', 'v' -> new ArrayState(new int[] { x, y + 1 });
-            case 'W', 'L', '<' -> new ArrayState(new int[] { x - 1, y });
+            case 'N', 'U', '^' -> new ArrayState(x, y - 1);
+            case 'E', 'R', '>' -> new ArrayState(x + 1, y);
+            case 'S', 'D', 'v' -> new ArrayState(x, y + 1);
+            case 'W', 'L', '<' -> new ArrayState(x - 1, y);
             default -> null;
         };
     }
@@ -142,6 +143,40 @@ public class Pose {
         }
     }
 
+    public void followPath(char c) {
+        switch (c) {
+            case 'F', '/' -> {
+                if (dir == Direction.NORTH) {
+                    turnRight();
+                } else {
+                    turnLeft();
+                }
+            }
+            case '7', '\\' -> {
+                if (dir == Direction.NORTH) {
+                    turnLeft();
+                } else {
+                    turnRight();
+                }
+            }
+            case 'L' -> {
+                if (dir == Direction.SOUTH) {
+                    turnLeft();
+                } else {
+                    turnRight();
+                }
+            }
+            case 'J' -> {
+                if (dir == Direction.SOUTH) {
+                    turnRight();
+                } else {
+                    turnLeft();
+                }
+            }
+        }
+        move();
+    }
+
     public void face(char c) {
         switch (c) {
             case 'N', 'U', '^' -> dir = Direction.NORTH;
@@ -151,6 +186,25 @@ public class Pose {
         }
     }
 
+    public void face(Direction d) {
+        dir = d;
+    }
+
     public static final Comparator<Pose> readingOrder = Comparator.comparingInt(Pose::y)
             .thenComparing(Pose::x);
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(x, y, dir);
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof Pose p && x == p.x && y == p.y && dir == p.dir;
+    }
+
+    @Override
+    public String toString() {
+        return getPosition().toString() + " " + dir;
+    }
 }

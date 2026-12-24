@@ -84,7 +84,7 @@ public class DisjointSet<T> {
     public boolean connected(T a, T b) {
         T aRoot = find(a);
         T bRoot = find(b);
-        return aRoot.equals(bRoot) && !(aRoot == null || bRoot == null);
+        return aRoot != null && bRoot != null && aRoot.equals(bRoot);
     }
 
     /**

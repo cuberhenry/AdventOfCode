@@ -3,6 +3,7 @@ import java.util.Stack;
 
 import com.aoc.mylibrary.ArrayState;
 import com.aoc.mylibrary.Library;
+import com.aoc.mylibrary.Pose;
 
 public class Main {
     private static final String NAME = "Day 9: Peaceful Parlor";
@@ -65,26 +66,13 @@ public class Main {
                 // Find all the tiles connected to this one through damaged traces
                 for (int k = damaged.size() - 1; k < damaged.size(); ++k) {
                     // Look in each direction
-                    for (int l = 0; l < 4; ++l) {
-                        int x = damaged.get(k).getArray()[0];
-                        int y = damaged.get(k).getArray()[1];
-
-                        switch (l) {
-                            case 0 -> --x;
-                            case 1 -> ++x;
-                            case 2 -> --y;
-                            case 3 -> ++y;
-                        }
-
-                        if (x < 0 || y < 0 || x >= mainboard[0].length || y >= mainboard.length
-                                || mainboard[y][x] != '.') {
+                    for (ArrayState adjacent : damaged.get(k).getAdjacent()) {
+                        if (damaged.contains(adjacent)
+                                || !adjacent.inBounds(mainboard[0].length, mainboard.length)
+                                || mainboard[adjacent.get(1)][adjacent.get(0)] != '.') {
                             continue;
                         }
-                        ArrayState newTile = new ArrayState(x, y);
-                        if (damaged.contains(newTile)) {
-                            continue;
-                        }
-                        damaged.add(newTile);
+                        damaged.add(adjacent);
                     }
                 }
             }
@@ -210,62 +198,26 @@ public class Main {
      *         the whole board; else true
      */
     private static boolean check(char[][] mainboard, int i, int j, int targetSteps) {
-        // Current x and y coordinates
-        int x = j;
-        int y = i;
-        // Direction
-        int dir = switch (mainboard[y][x]) {
-            case 'F', 'L', '-' -> 1;
-            case '7', '|' -> 2;
-            default -> 3;
-        };
+        // Current position and facing on the board
+        Pose pose = new Pose(j, i, switch (mainboard[i][j]) {
+            case '|', 'L', 'J' -> Pose.Direction.NORTH;
+            case 'F', '-' -> Pose.Direction.EAST;
+            default -> Pose.Direction.SOUTH;
+        });
         // Steps taken so far
-        int steps = 0;
+        pose.move();
+        int steps = 1;
 
         // Continue until a loop has happened
-        while (y != i || x != j || steps == 0) {
-            ++steps;
-
-            // Move forward
-            switch (dir) {
-                case 1 -> ++x;
-                case 2 -> ++y;
-                case 3 -> --x;
-                case 4 -> --y;
-            }
-
+        while (pose.y() != i || pose.x() != j || steps == 0) {
             // Tile is not on a circuit, return true
-            if (mainboard[y][x] == '.') {
+            if (mainboard[pose.y()][pose.x()] == '.') {
                 return true;
             }
 
-            // Turn based on the current trace
-            switch (mainboard[y][x]) {
-                case '7' -> {
-                    if (dir == 1)
-                        dir = 2;
-                    else
-                        dir = 3;
-                }
-                case 'F' -> {
-                    if (dir == 3)
-                        dir = 2;
-                    else
-                        dir = 1;
-                }
-                case 'J' -> {
-                    if (dir == 1)
-                        dir = 4;
-                    else
-                        dir = 3;
-                }
-                case 'L' -> {
-                    if (dir == 2)
-                        dir = 1;
-                    else
-                        dir = 4;
-                }
-            }
+            // Follow the path
+            ++steps;
+            pose.followPath(mainboard[pose.y()][pose.x()]);
         }
 
         // Return whether the loop completed the entire circuit

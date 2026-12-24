@@ -15,7 +15,7 @@ public class Main {
         for (int y = 0; y < input.length; ++y) {
             for (int x = 0; x < input[y].length; ++x) {
                 if (input[y][x] == '#') {
-                    infected.put(new ArrayState(new int[] { x, y }), 1);
+                    infected.put(new ArrayState(x, y), 1);
                 }
             }
         }

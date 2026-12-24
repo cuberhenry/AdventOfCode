@@ -84,6 +84,6 @@ public class Main {
         }
 
         // Print the answer
-        Library.print(part1.toString(), part2.toString(), NAME);
+        Library.print(part1, part2, NAME);
     }
 }

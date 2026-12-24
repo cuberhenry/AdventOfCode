@@ -124,6 +124,6 @@ public class Main {
         part2 = possibilities.getFirst();
 
         // Print the answer
-        Library.print(part1.toString(), part2, NAME);
+        Library.print(part1, part2, NAME);
     }
 }
